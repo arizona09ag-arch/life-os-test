@@ -116,3 +116,68 @@ test('recover working calendars after reset',async({page})=>{
 test('ICS description and time survive parsing and normalization',async({page})=>{
  const result=await page.evaluate(()=>{const p=parseIcs(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-time','DTSTART:20261229T103000','DTEND:20261229T113000','SUMMARY:QA','DESCRIPTION:QA description','END:VEVENT','END:VCALENDAR'].join('\r\n'));const t=normalizeState({...state,tasks:[{...p.rows[0],id:'qa-time',client:state.clients[0].id}]}).tasks[0];return [t.time,t.minutes,t.description]});expect(result).toEqual(['10:30',60,'QA description']);
 });
+
+
+test('client calendars retain independent colors and visibility filters',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const a=state.clients[0],b={id:'qa-client',name:'QA client',color:'#123456',visible:true};
+  state.clients.push(b);
+  state.tasks=[
+   {id:'qa-a',title:'A',client:a.id,date:today,time:'',minutes:0,done:false,exceptions:{}},
+   {id:'qa-b',title:'B',client:b.id,date:today,time:'',minutes:0,done:false,exceptions:{}}
+  ];
+  const before=state.tasks.filter(t=>visible(makeOccurrence(t,t.date))).length;
+  toggleClient(a.id);
+  const after=state.tasks.filter(t=>visible(makeOccurrence(t,t.date))).length;
+  return {before,after,hidden:!getClient(a.id).visible,color:getClient(b.id).color};
+ });
+ expect(result).toEqual({before:2,after:1,hidden:true,color:'#123456'});
+});
+
+test('recurring task completion is isolated to one occurrence',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const id='qa-complete',client=state.clients[0].id;
+  const t={id,title:'Recurring',client,date:'2026-12-28',time:'',minutes:0,done:false,moves:0,repeat:{unit:'day',interval:1,end:'count',count:3,days:[]},exceptions:{}};
+  state.tasks.push(t);toggleDone(id,'2026-12-29');
+  return ['2026-12-28','2026-12-29','2026-12-30'].map(d=>makeOccurrence(t,d)?.done||false);
+ });
+ expect(result).toEqual([false,true,false]);
+});
+
+test('single-occurrence editing preserves the rest of the series',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const id='qa-edit-one',client=state.clients[0].id;
+  const t={id,title:'Original',client,date:'2026-12-28',time:'',minutes:0,deadline:'',done:false,moves:0,repeat:{unit:'day',interval:1,end:'count',count:3,days:[]},exceptions:{}};
+  state.tasks.push(t);editTask(id,'2026-12-29');chooseScope('one');
+  $('taskTitle').value='Only this date';$('taskForm').requestSubmit();
+  return {changed:makeOccurrence(t,'2026-12-29').title,other:makeOccurrence(t,'2026-12-28').title,rule:!!t.repeat};
+ });
+ expect(result).toEqual({changed:'Only this date',other:'Original',rule:true});
+});
+
+test('series editing updates all occurrences',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const id='qa-edit-series',client=state.clients[0].id;
+  const t={id,title:'Original',client,date:'2026-12-28',time:'',minutes:0,deadline:'',done:false,moves:0,repeat:{unit:'day',interval:1,end:'count',count:3,days:[]},exceptions:{}};
+  state.tasks.push(t);editTask(id,'2026-12-29');chooseScope('series');
+  $('taskTitle').value='Whole series';$('taskForm').requestSubmit();
+  return ['2026-12-28','2026-12-29','2026-12-30'].map(d=>makeOccurrence(t,d)?.title);
+ });
+ expect(result).toEqual(['Whole series','Whole series','Whole series']);
+});
+
+test('monthly report export can be filtered to one client',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const a=state.clients[0],b={id:'qa-report-client',name:'Report client',color:'#123456',visible:true};state.clients.push(b);
+  state.tasks=[
+   {id:'qa-report-a',title:'Private A',client:a.id,date:'2026-12-29',time:'',minutes:0,deadline:'',done:false,exceptions:{}},
+   {id:'qa-report-b',title:'Selected B',client:b.id,date:'2026-12-29',time:'',minutes:0,deadline:'',done:true,exceptions:{}}
+  ];
+  $('reportMonth').value='2026-12';$('reportClient').innerHTML='<option value="'+b.id+'">Report client</option>';$('reportClient').value=b.id;
+  const old=download;let output;download=(name,data)=>output={name,data};
+  try{exportCSV();return output}finally{download=old}
+ });
+ expect(result.data).toContain('Selected B');
+ expect(result.data).not.toContain('Private A');
+ expect(result.name).toContain('2026-12');
+});
