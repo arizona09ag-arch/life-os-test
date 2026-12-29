@@ -481,7 +481,7 @@ function normalize(v){
  s.widgets=normalizeWidgets(v.widgets);s.templates=normalizeTemplates(v.templates,allowed);s.examples=normalizeExamples(v.examples,allowed);
  return s
 }
-function validDate(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+'T12:00:00').valueOf())}
+function validDate(d){if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;let x=new Date(d+'T12:00:00');return !Number.isNaN(x.valueOf())&&x.getFullYear()===Number(d.slice(0,4))&&x.getMonth()+1===Number(d.slice(5,7))&&x.getDate()===Number(d.slice(8,10))}
 function example(){let s=emptyState();s.demo=true;let d=today();function task(date,time,title,min,cat,done,priority='normal',subs=[]){return {id:uid(),date,time,title,min,actual:done?min:null,category:cat,done,priority,fixed:false,subs:subs.map((title,i)=>({title,done:done||i===0,min:0})),note:''}}
  s.tasks=[task(d,'08:00','Утренняя рутина',20,'Личное',true),task(d,'08:20','Завтрак',30,'Личное',true),task(d,'09:00','Английский',30,'Обучение',false,'normal',['Повторить пять слов','Посмотреть короткий диалог','Записать новые фразы']),task(d,'09:45','Подготовить отклик на заказ',45,'Работа',false,'high',['Выбрать заказ','Подготовить ответ']),task(d,'11:00','Создать планер LIFE OS',60,'Творчество',false,'high',['Продумать функционал','Собрать прототип']),task(d,'13:00','Перерыв и прогулка',30,'Здоровье',false)];
  for(let i=1;i<=6;i++){let count=2+i%3;for(let j=0;j<count;j++)s.tasks.push(task(offset(d,-i),'09:00','Пример задачи '+(j+1),25,'Личное',j<i%count+1));}
