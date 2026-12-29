@@ -456,7 +456,20 @@ function toggleDone(id,orig){let t=getTask(id);if(!t)return;if(!t.repeat)t.done=
 function renderClientOptions(id,selected,all=false){let el=$(id);el.innerHTML=(all?'<option value="">Все календари</option>':'')+state.clients.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');el.value=selected??(all?'':state.clients[0].id)}
 function openClient(id=null){let c=getClient(id);clientEditing=c?.id||null;$('clientHeading').textContent=c?'Изменить календарь':'Новый календарь';$('clientName').value=c?.name||'';$('clientColor').value=c?.color||colors[state.clients.length%colors.length];$('clientDelete').hidden=!c;$('clientDialog').showModal();$('clientName').focus()}
 $('clientForm').onsubmit=e=>{e.preventDefault();let name=clean($('clientName').value,80),color=$('clientColor').value;if(!name)return;let c=getClient(clientEditing);if(c)Object.assign(c,{name,color});else state.clients.push({id:uid(),name,color,visible:true});$('clientDialog').close();update();notify('Календарь сохранён')};
-function deleteClient(){if(state.clients.length<=1){notify('Оставь хотя бы один календарь');return}if(state.tasks.some(t=>t.client===clientEditing||Object.values(t.exceptions).some(x=>x.client===clientEditing))){alert('В календаре есть задачи. Перенеси или удали их перед удалением календаря.');return}if(confirm('Удалить пустой календарь?')){state.clients=state.clients.filter(c=>c.id!==clientEditing);$('clientDialog').close();update()}}
+function deleteClient(){
+ const client=getClient(clientEditing);if(!client)return;
+ if(state.clients.length<=1){
+  if(!confirm('Это последний календарь. Удалить все его задачи и создать пустой календарь «Мой календарь»?'))return;
+  state.tasks=[];state.clients=[{id:uid(),name:'Мой календарь',color:'#910029',visible:true}];
+ }else{
+  const count=state.tasks.filter(t=>t.client===clientEditing).length;
+  if(!confirm('Удалить календарь «'+client.name+'» и все его задачи ('+count+')? Это действие нельзя отменить без резервной копии.'))return;
+  state.tasks=state.tasks.filter(t=>t.client!==clientEditing);
+  for(const t of state.tasks)for(const [orig,ex] of Object.entries(t.exceptions||{}))if(ex.client===clientEditing){delete ex.client;if(!Object.keys(ex).length)delete t.exceptions[orig]}
+  state.clients=state.clients.filter(c=>c.id!==clientEditing);
+ }
+ $('clientDialog').close();update();notify('Календарь и связанные задачи удалены')
+}
 function resetCalendars(){
  if(!confirm('Удалить все рабочие календари и задачи? Сначала будет сформирована резервная копия.'))return;
  const previous=JSON.stringify(state);
@@ -639,7 +652,7 @@ function parseIcs(text){
   }
   const title=clean(unescapeText(val('SUMMARY')),160);
   icsCheck(title);
-  rows.push({icsId,title,date,time,minutes,repeat,exceptions,description:unescapeText(val('DESCRIPTION')),notes:'',links:'',done:false,deadline:'',moves:0})
+  rows.push({icsId,title,date,time,minutes,repeat,exceptions,description:unescapeText(val('DESCRIPTION')),notes:'',links:'',done:val('STATUS')==='COMPLETED'||val('X-LIFE-OS-DONE').toUpperCase()==='TRUE',deadline:'',moves:0})
  }catch{skip('Неподдерживаемое или отменённое событие')}
  for(const x of overrides)try{
   const val=k=>x[k]?.[0][0]||'', parent=rows.find(t=>t.icsId===val('UID')&&t.repeat);
