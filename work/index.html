@@ -267,7 +267,7 @@ function makeOccurrence(t,original){
  let ex=t.repeat?t.exceptions[original]:null;if(ex?.deleted)return null;
  let d=t.repeat?original:t.date,baseDeadline=t.deadline?add(d,diff(t.deadline,t.date)):'';
  if(baseDeadline&&!validDate(baseDeadline))baseDeadline='';
- return {...detailsOf(t),id:t.id,original,repeat:!!t.repeat,title:t.title,client:t.client,color:t.color||'',date:d,time:t.time,minutes:t.minutes,deadline:baseDeadline,done:t.repeat?false:t.done,moves:t.repeat?0:t.moves,...(ex||{})};
+ return {...detailsOf(t),id:t.id,original,repeat:!!t.repeat,title:t.title,client:t.client,color:t.color||'',date:d,time:t.time,minutes:t.minutes,deadline:baseDeadline,done:t.done,moves:t.repeat?0:t.moves,...(ex||{})};
 }
 function occurrencesBetween(tasks,from,to){
  let out=[];
@@ -626,7 +626,7 @@ function printReport(){
 }
 function icsCheck(ok){if(!ok)throw Error('Неподдерживаемое событие')}
 function icsDate([s,z]){
- const m=/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)00(Z)?)?$/.exec(s);
+ const m=/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)\d\d(Z)?)?$/.exec(s);
  icsCheck(m);
  let date=m[1]+'-'+m[2]+'-'+m[3],time=m[4]?m[4]+':'+m[5]:'';
  icsCheck(validDate(date)&&validTime(time));
@@ -688,7 +688,7 @@ function parseIcs(text){
   }
   const title=clean(unescapeText(val('SUMMARY')),160);
   icsCheck(title);
-  rows.push({icsId,title,date,time,minutes,repeat,exceptions,description:unescapeText(val('DESCRIPTION')),notes:'',links:'',done:val('STATUS')==='COMPLETED'||val('X-LIFE-OS-DONE').toUpperCase()==='TRUE',deadline:'',moves:0})
+  rows.push({icsId,title,date,time,minutes,repeat,exceptions,description:unescapeText(val('DESCRIPTION')),color:validColor(val('COLOR'))?val('COLOR'):'',notes:'',links:val('URL'),done:val('STATUS')==='COMPLETED'||val('X-LIFE-OS-DONE').toUpperCase()==='TRUE',deadline:'',moves:0})
  }catch{skip('Неподдерживаемое или отменённое событие')}
  for(const x of overrides)try{
   const val=k=>x[k]?.[0][0]||'', parent=rows.find(t=>t.icsId===val('UID')&&t.repeat);
@@ -696,7 +696,7 @@ function parseIcs(text){
   if(val('STATUS')==='CANCELLED'){parent.exceptions[original]={deleted:true};continue}
   const a=icsDate(x.DTSTART[0]);let minutes=parent.minutes;
   if(x.DTEND){const b=icsDate(x.DTEND[0]);if(a.time){minutes=(b.ms-a.ms)/60000;icsCheck(b.date===a.date&&minutes>=0&&minutes<=1440)}else icsCheck(!b.time&&b.date===add(a.date,1))}
-  const ex={date:a.date,time:a.time,minutes};if(val('SUMMARY'))ex.title=clean(unescapeText(val('SUMMARY')),160);if(x.DESCRIPTION)ex.description=unescapeText(val('DESCRIPTION'));parent.exceptions[original]=ex;
+  const ex={date:a.date,time:a.time,minutes};if(val('SUMMARY'))ex.title=clean(unescapeText(val('SUMMARY')),160);if(x.DESCRIPTION)ex.description=unescapeText(val('DESCRIPTION'));if(validColor(val('COLOR')))ex.color=val('COLOR');if(x.URL)ex.links=val('URL');if(val('STATUS')==='COMPLETED'||val('X-LIFE-OS-DONE').toUpperCase()==='TRUE')ex.done=true;parent.exceptions[original]=ex;
  }catch{skip('Не удалось перенести изменение серии')}
  return {rows,skipped,reasons}
 }
@@ -715,7 +715,7 @@ let calendarFile=null,available=[],readNo=0;
 function openIcs(){
  readNo++;calendarFile=null;
  renderClientOptions('icsClient',state.clients[0].id);
- $('icsFile').value='';$('icsDesc').checked=false;showIcs();$('icsDlg').showModal()
+ $('icsFile').value='';$('icsDesc').checked=true;showIcs();$('icsDlg').showModal()
 }
 async function readIcs(file){
  const n=++readNo;calendarFile=null;showIcs();
@@ -742,7 +742,7 @@ function importIcs(){
  try{
   const old=localStorage.getItem(KEY);
   if(old&&JSON.stringify(normalizeState(JSON.parse(old)))!==JSON.stringify(normalizeState(state)))return $('icsInfo').textContent='Данные изменились. Обнови страницу и повтори импорт.';
-  const tasks=newIcs(items,client).map(t=>({...t,id:uid(),client,description:$('icsDesc').checked?t.description:'',exceptions:Object.fromEntries(Object.entries(t.exceptions).map(([k,v])=>{const ex={...v};if(!$('icsDesc').checked)delete ex.description;return [k,ex]}))}));
+  const tasks=newIcs(items,client).map(t=>({...t,id:uid(),client,description:$('icsDesc').checked?t.description:'',links:$('icsDesc').checked?t.links:'',exceptions:Object.fromEntries(Object.entries(t.exceptions).map(([k,v])=>{const ex={...v};if(!$('icsDesc').checked){delete ex.description;delete ex.links;}return [k,ex]}))}));
   const next={...state,demo:false,tasks:state.tasks.concat(tasks)};
   normalizeState(next);
   localStorage.setItem(KEY,JSON.stringify(next));state=next
