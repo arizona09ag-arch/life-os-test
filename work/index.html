@@ -107,8 +107,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 <p>Сначала сохрани копию данных. Файл читается на устройстве. Импорт разовый, без синхронизации.</p>
 <label class="field">Куда добавить<select id="icsClient" onchange="showIcs()"></select></label>
 <label class="field">Файл .ics до 5 МБ<input type="file" id="icsFile" accept=".ics,text/calendar" onchange="readIcs(this.files[0])"></label>
-<p class="muted">Время по устройству. Повторы идут по местному времени. Многодневные события, сложные серии и отмены пропускаются. Совпадения по ID или названию с датой и временем в этом календаре не обновляются.</p>
-<label><input style="width:auto" type="checkbox" id="icsDesc"> Перенести описания</label>
+<p class="muted">Время по устройству. Повторы идут по местному времени. Многодневные события разбиваются по дням, отдельные сложные повторы — по датам. Если цвет не задан в файле, используется цвет календаря. Совпадения по ID или названию с датой и временем в этом календаре не обновляются.</p>
+<label><input style="width:auto" type="checkbox" id="icsDesc"> Перенести описания и ссылки</label>
 <p><label><input style="width:auto" type="checkbox" id="icsAll" onchange="for(const c of $('icsList').querySelectorAll('input'))c.checked=this.checked"> Выбрать все новые</label></p>
 <div id="icsList" style="max-height:34vh;overflow:auto" onchange="$('icsAll').checked=!this.querySelector('input:not(:checked)')"></div>
 <p role="status" id="icsInfo"></p>
@@ -666,39 +666,72 @@ function parseIcs(text){
   const val=k=>x[k]?.[0][0]||'',icsId=val('UID');
   icsCheck(icsId&&icsId.length<=512&&val('STATUS')!=='CANCELLED'&&!x.RDATE&&!x.EXRULE&&!x.DURATION);
   const a=icsDate(x.DTSTART[0]),{date,time}=a;
-  let minutes=time?30:0,repeat=null,exceptions={};
+  let minutes=time?30:0,repeat=null,exceptions={},span=1,monthDays=null;
   if(x.DTEND){
    const b=icsDate(x.DTEND[0]);
-   if(time){minutes=(b.ms-a.ms)/60000;icsCheck(b.date===date&&minutes>=0&&minutes<=1440)}
-   else icsCheck(!b.time&&b.date===add(date,1))
+   if(time){minutes=(b.ms-a.ms)/60000;icsCheck(minutes>=0&&minutes<=1440*366);span=diff(b.date,date)+Number(b.time!=='00:00');span=Math.max(1,span)}
+   else {span=diff(b.date,date);icsCheck(!b.time&&span>=1&&span<=366)}
   }
   if(x.RRULE){
    const r=Object.fromEntries(val('RRULE').split(';').map(v=>v.split('=')));
    const unit=({DAILY:'day',WEEKLY:'week',MONTHLY:'month',YEARLY:'year'})[r.FREQ],interval=Number(r.INTERVAL||1),count=Number(r.COUNT||1);
-   icsCheck(x.RRULE.length===1&&Object.keys(r).every(k=>['FREQ','INTERVAL','COUNT','UNTIL','BYDAY','WKST'].includes(k))&&(!r.WKST||r.WKST==='MO')&&!(r.COUNT&&r.UNTIL)&&Number.isInteger(interval)&&interval>=1&&interval<=365&&Number.isInteger(count)&&count>=1&&count<=9999);
+   if(r.BYMONTHDAY){
+    const nums=r.BYMONTHDAY.split(',').map(Number);
+    if(unit==='day'&&r.UNTIL&&nums.every(n=>Number.isInteger(n)&&n>=1&&n<=31))monthDays=nums;
+    else icsCheck(unit==='month'&&nums.length===1&&nums[0]===Number(date.slice(-2)));
+    delete r.BYMONTHDAY;
+   }
+   icsCheck(x.RRULE.length===1&&Object.keys(r).every(k=>['FREQ','INTERVAL','COUNT','UNTIL','BYDAY','WKST'].includes(k))&&(!r.WKST||r.WKST==='MO'||unit!=='week'||interval===1)&&!(r.COUNT&&r.UNTIL)&&Number.isInteger(interval)&&interval>=1&&interval<=365&&Number.isInteger(count)&&count>=1&&count<=9999);
    if(time)icsCheck(x.DTSTART[0][0].slice(0,8)===date.replaceAll('-',''));
    const days=r.BYDAY?r.BYDAY.split(',').map(d=>['MO','TU','WE','TH','FR','SA','SU'].indexOf(d)):[];
    icsCheck(!days.length||unit==='week'&&!days.includes(-1)&&days.includes(weekday(date)));
 
    let until='';
    if(r.UNTIL){const u=icsDate([r.UNTIL.replace(/(T\d{4})\d\d(Z?)$/,'$100$2'),x.DTSTART[0][1]]);until=u.time&&u.time<time?add(u.date,-1):u.date}
+   if(until&&until<date){skip('Серия завершилась до первой даты');continue}
    repeat=normalizeRepeat({unit,interval,count,days,until,end:r.COUNT?'count':until?'until':'never'},date);
    icsCheck(repeat);
    for(const [list,z] of x.EXDATE||[])for(const v of list.split(','))exceptions[icsDate([v,z||x.DTSTART[0][1]]).date]={deleted:true}
   }
   const title=clean(unescapeText(val('SUMMARY')),160);
-  icsCheck(title);
-  rows.push({icsId,title,date,time,minutes,repeat,exceptions,description:unescapeText(val('DESCRIPTION')),color:validColor(val('COLOR'))?val('COLOR'):'',notes:'',links:val('URL'),done:val('STATUS')==='COMPLETED'||val('X-LIFE-OS-DONE').toUpperCase()==='TRUE',deadline:'',moves:0})
+  rows.push({span,monthDays,icsId,title:title||'Без названия',date,time,minutes,repeat,exceptions,description:unescapeText(val('DESCRIPTION')),color:validColor(val('COLOR'))?val('COLOR'):'',notes:'',links:val('URL'),done:val('STATUS')==='COMPLETED'||val('X-LIFE-OS-DONE').toUpperCase()==='TRUE',deadline:'',moves:0})
  }catch{skip('Неподдерживаемое или отменённое событие')}
  for(const x of overrides)try{
   const val=k=>x[k]?.[0][0]||'', parent=rows.find(t=>t.icsId===val('UID')&&t.repeat);
-  icsCheck(parent);const original=icsDate(x['RECURRENCE-ID'][0]).date;
+  const original=icsDate(x['RECURRENCE-ID'][0]).date;
+  if(!parent||!originalDates(parent,original).includes(original)){
+   icsCheck(val('UID')&&val('STATUS')!=='CANCELLED');
+   const a=icsDate(x.DTSTART[0]),b=x.DTEND&&icsDate(x.DTEND[0]);
+   const minutes=a.time?(b?(b.ms-a.ms)/60000:30):0;
+   icsCheck(minutes>=0&&minutes<=1440);
+   rows.push({icsId:val('UID')+'#override:'+original,title:clean(unescapeText(val('SUMMARY')),160)||parent?.title||'Без названия',date:a.date,time:a.time,minutes,repeat:null,exceptions:{},description:unescapeText(val('DESCRIPTION')),color:validColor(val('COLOR'))?val('COLOR'):'',notes:'',links:val('URL'),done:val('STATUS')==='COMPLETED',deadline:'',moves:0,span:!a.time&&b?diff(b.date,a.date):1});
+   continue
+  }
   if(val('STATUS')==='CANCELLED'){parent.exceptions[original]={deleted:true};continue}
   const a=icsDate(x.DTSTART[0]);let minutes=parent.minutes;
   if(x.DTEND){const b=icsDate(x.DTEND[0]);if(a.time){minutes=(b.ms-a.ms)/60000;icsCheck(b.date===a.date&&minutes>=0&&minutes<=1440)}else icsCheck(!b.time&&b.date===add(a.date,1))}
   const ex={date:a.date,time:a.time,minutes};if(val('SUMMARY'))ex.title=clean(unescapeText(val('SUMMARY')),160);if(x.DESCRIPTION)ex.description=unescapeText(val('DESCRIPTION'));if(validColor(val('COLOR')))ex.color=val('COLOR');if(x.URL)ex.links=val('URL');if(val('STATUS')==='COMPLETED'||val('X-LIFE-OS-DONE').toUpperCase()==='TRUE')ex.done=true;parent.exceptions[original]=ex;
  }catch{skip('Не удалось перенести изменение серии')}
- return {rows,skipped,reasons}
+ const result=[];
+ for(const {span=1,monthDays,...t} of rows){
+  if(span===1&&!monthDays){result.push(t);continue}
+  if(span<1||span>366||t.repeat&&t.repeat.end!=='until'){skip('Сложная многодневная серия');continue}
+  const dates=t.repeat?originalDates(t,t.repeat.until):[t.date];
+  if(dates.length*span>5000||result.length+dates.length*span>15000)throw Error('Слишком много дат после раскрытия повторов');
+  for(const d of dates){
+   if(monthDays&&!monthDays.includes(Number(d.slice(-2))))continue;
+   const ex=t.exceptions[d];if(ex?.deleted)continue;
+   const base={...t,...ex,date:ex?.date||d,repeat:null,exceptions:{}};
+   let rest=base.minutes;
+   for(let i=0;i<(ex?1:span);i++){
+    const time=base.time&&i?'00:00':base.time;
+    const minutes=time?Math.min(rest,1440-Number(time.slice(0,2))*60-Number(time.slice(3))):0;
+    result.push({...base,icsId:d===t.date&&!i?t.icsId:t.icsId+'#part:'+d+':'+i,date:add(base.date,i),time,minutes});
+    rest-=minutes
+   }
+  }
+ }
+ return {rows:result,skipped,reasons}
 }
 function newIcs(rows,client){
  const ids=new Set(),manualKeys=new Set(),out=[];

@@ -254,3 +254,12 @@ test('individual task color can be removed and reverts to calendar color',async(
  });
  expect(result[0]).toBe('');expect(result[1]).toBe(result[2]);
 });
+
+test('ICS spans, month filters, empty titles and expired series',async({page})=>{
+ const r=await page.evaluate(()=>{
+  const event=(id,start,...lines)=>['BEGIN:VEVENT','UID:'+id,'DTSTART:'+start,...lines,'END:VEVENT'];
+  const p=parseIcs(['BEGIN:VCALENDAR',...event('a','20261231','DTEND:20270103'),...event('b','20270101','RRULE:FREQ=DAILY;BYMONTHDAY=1,3;UNTIL=20270105','EXDATE:20270101'),...event('c','20270102','RRULE:FREQ=MONTHLY;BYMONTHDAY=2;UNTIL=20270101'),...event('d','20270101T230000','DTEND:20270102T013000'),'END:VCALENDAR'].join('\n'));
+  return [p.rows.map(t=>t.date),p.rows.slice(-2).map(t=>t.minutes),p.skipped,new Set(p.rows.map(t=>t.icsId)).size]
+ });
+ expect(r).toEqual([['2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-01','2027-01-02'],[60,90],1,6])
+});
