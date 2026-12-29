@@ -181,3 +181,21 @@ test('monthly report export can be filtered to one client',async({page})=>{
  expect(result.data).not.toContain('Private A');
  expect(result.name).toContain('2026-12');
 });
+
+test('ICS preserves explicitly completed events',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const data=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-done','DTSTART;VALUE=DATE:20261229','DTEND;VALUE=DATE:20261230','SUMMARY:Completed event','STATUS:COMPLETED','END:VEVENT','END:VCALENDAR'].join('\\r\\n');
+  const p=parseIcs(data);return {count:p.rows.length,done:p.rows[0]?.done};
+ });
+ expect(result).toEqual({count:1,done:true});
+});
+test('deleting a calendar also deletes its tasks',async({page})=>{
+ const result=await page.evaluate(()=>{
+  const c={id:'qa-client',name:'QA client',color:'#123456',visible:true};
+  state.clients.push(c);
+  state.tasks.push({id:'qa-task',title:'QA task',client:c.id,date:'2026-12-29',time:'',minutes:0,deadline:'',done:false,moves:0,repeat:null,exceptions:{}});
+  clientEditing=c.id;window.confirm=()=>true;deleteClient();
+  return {client:state.clients.some(x=>x.id===c.id),task:state.tasks.some(x=>x.id==='qa-task')};
+ });
+ expect(result).toEqual({client:false,task:false});
+});
