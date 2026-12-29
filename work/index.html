@@ -30,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .wkHead button{padding:7px 3px;font-weight:700}
 .wkHead button:last-child{font-size:17px;color:var(--red)}
 .wkCell{background:white;padding:3px;min-height:54px}
-#weekPanel .chosen{background:#fff1f4}
+#weekPanel .chosen{outline:1px solid #d5d9df;outline-offset:-1px} #weekPanel .now{background:#fff1f4}
 .wkItem{display:flex;gap:5px;align-items:flex-start;background:#f1f5f8;border-left:3px solid var(--accent);border-radius:7px;margin:3px 0;padding:6px 4px}
 .wkItem .check{width:14px;height:14px;margin-top:2px}
 .wkItem button{padding:0;text-align:left;font-size:12px;overflow-wrap:anywhere;min-width:0;flex:1}
@@ -72,7 +72,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
  <div class="brand"><div class="mark">LIFE<br>OS</div><div><b>LIFE OS</b><button id="profileName" title="Изменить имя" onclick="editName()">WORK</button></div></div>
  <nav class="nav" aria-label="Режим просмотра"><button id="navMonth" onclick="setView('month')">▦ Месяц</button><button id="navWeek" onclick="setView('week')">Неделя</button><button id="navDay"  onclick="setView('day')">◷ День</button><button id="navAll" onclick="setView('all')">☷ Карта дел</button></nav>
  <details id="filterDetails" class="filters-details" open><summary>Календари <span id="filterCount" class="filter-summary muted"></span></summary><div class="cal-controls"><button class="btn small" onclick="toggleAll(true)">Все</button><button class="btn small" onclick="toggleAll(false)">Скрыть</button></div><div id="filters"></div><button class="btn small" onclick="openClient()">＋ Календарь</button></details>
- <div class="tools"><button class="btn small" onclick="openIcs()">↑ Импорт .ics</button><button class="btn small" onclick="openReport()">↓ Отчёт по клиенту</button><button class="btn small" onclick="backup()">↓ Копия данных</button><button class="btn small" onclick="$('restore').click()">↑ Восстановить</button><button id="install" class="btn small primary" hidden>Установить LIFE OS Work</button><input id="restore" type="file" accept=".json,application/json" hidden onchange="restoreFile(this)"></div>
+ <div class="tools"><button class="btn small" onclick="openIcs()">↑ Импорт .ics</button><button class="btn small" onclick="openReport()">↓ Отчёт по клиенту</button><button class="btn small" onclick="backup()">↓ Копия данных</button><button class="btn small" onclick="resetCalendars()">Очистить календари</button><button class="btn small" onclick="recoverReset()">Вернуть данные до очистки</button><button class="btn small" onclick="$('restore').click()">↑ Восстановить</button><button id="install" class="btn small primary" hidden>Установить LIFE OS Work</button><input id="restore" type="file" accept=".json,application/json" hidden onchange="restoreFile(this)"></div>
  <div class="storage-note" id="storage">Данные хранятся на устройстве.</div>
 </aside>
 <main class="main">
@@ -396,13 +396,13 @@ function renderWeek(){
  const rows=['',...groups];
  let html='<div class="wkCorner">Часы</div>';
  dates.forEach((d,i)=>{
-  html+='<div class="wkHead '+(d===day?'chosen':'')+'"><button '+(validDate(d)?'':'disabled')+' onclick="selectDay(\''+d+'\',true)">'+weekdays[i]+' '+Number(d.slice(-2))+'</button><button aria-label="Добавить на '+esc(longDate(d))+'" '+(validDate(d)?'':'disabled')+' onclick="openTask(\''+d+'\')">＋</button></div>'
+  html+='<div class="wkHead '+(d===day?'chosen ':'')+(d===today?'now':'')+'"><button '+(validDate(d)?'':'disabled')+' onclick="selectDay(\''+d+'\',true)">'+weekdays[i]+' '+Number(d.slice(-2))+'</button><button aria-label="Добавить на '+esc(longDate(d))+'" '+(validDate(d)?'':'disabled')+' onclick="openTask(\''+d+'\')">＋</button></div>'
  });
  for(const h of rows){
   html+='<div class="wkHour">'+(h?h+':00':'Весь день')+'</div>';
   for(const d of dates){
    const list=xs.filter(o=>o.date===d&&o.time.slice(0,2)===h);
-   html+='<div class="wkCell '+(d===day?'chosen':'')+'">'+list.map(weekItem).join('')+'</div>'
+   html+='<div class="wkCell '+(d===day?'chosen ':'')+(d===today?'now':'')+'">'+list.map(weekItem).join('')+'</div>'
   }
  }
  $('weekGrid').innerHTML=html;
@@ -457,6 +457,23 @@ function renderClientOptions(id,selected,all=false){let el=$(id);el.innerHTML=(a
 function openClient(id=null){let c=getClient(id);clientEditing=c?.id||null;$('clientHeading').textContent=c?'Изменить календарь':'Новый календарь';$('clientName').value=c?.name||'';$('clientColor').value=c?.color||colors[state.clients.length%colors.length];$('clientDelete').hidden=!c;$('clientDialog').showModal();$('clientName').focus()}
 $('clientForm').onsubmit=e=>{e.preventDefault();let name=clean($('clientName').value,80),color=$('clientColor').value;if(!name)return;let c=getClient(clientEditing);if(c)Object.assign(c,{name,color});else state.clients.push({id:uid(),name,color,visible:true});$('clientDialog').close();update();notify('Календарь сохранён')};
 function deleteClient(){if(state.clients.length<=1){notify('Оставь хотя бы один календарь');return}if(state.tasks.some(t=>t.client===clientEditing||Object.values(t.exceptions).some(x=>x.client===clientEditing))){alert('В календаре есть задачи. Перенеси или удали их перед удалением календаря.');return}if(confirm('Удалить пустой календарь?')){state.clients=state.clients.filter(c=>c.id!==clientEditing);$('clientDialog').close();update()}}
+function resetCalendars(){
+ if(!confirm('Удалить все рабочие календари и задачи? Сначала будет сформирована резервная копия.'))return;
+ const previous=JSON.stringify(state);
+ try{
+  localStorage.setItem(KEY+'-before-reset',previous);
+  backup();
+  if(!confirm('Резервная копия сформирована. Убедись, что файл скачан. Очистить все календари и задачи?'))return;
+  const next={...state,tasks:[],clients:[{id:uid(),name:'Мой календарь',color:'#910029',visible:true}],demo:false};
+  localStorage.setItem(KEY,JSON.stringify(next));state=next;update();notify('Календари очищены');
+ }catch(e){notify('Очистка не выполнена: не удалось сохранить данные')}
+}
+function recoverReset(){
+ try{const raw=localStorage.getItem(KEY+'-before-reset');if(!raw)return notify('Нет копии перед очисткой');
+ const next=normalizeState(JSON.parse(raw));if(!confirm('Восстановить данные до очистки? Текущие данные будут заменены.'))return;
+ backup();localStorage.setItem(KEY,JSON.stringify(next));state=next;update();notify('Данные восстановлены');
+ }catch{notify('Не удалось восстановить данные')}
+}
 function clearDemo(){if(confirm('Удалить демонстрационные задачи и очистить планер?')){state.tasks=[];state.clients=[{id:uid(),name:'Мой календарь',color:'#910029',visible:true}];state.demo=false;update();notify('Чистое рабочее пространство готово')}}
 function keepDemo(){state.demo=false;update()}
 function readWeekdays(){return weekdays.map((_,i)=>i).filter(i=>$('wd'+i).checked)}
@@ -592,11 +609,13 @@ function parseIcs(text){
   (e[k]??=[]).push([line.slice(i+1),h.match(/;TZID="?([^";]+)/i)?.[1]])
  }
  if(e||events.length>5000)throw Error('Файл неполный или содержит больше 5000 событий');
- const modified=new Set(events.filter(x=>x['RECURRENCE-ID']).map(x=>x.UID?.[0][0]));
+ const overrides=events.filter(x=>x['RECURRENCE-ID']);
+ const reasons={}; let skipped=0; const skip=k=>{skipped++;reasons[k]=(reasons[k]||0)+1};
  const rows=[],unescapeText=s=>s.replace(/\\([nN,;\\])/g,(_,v)=>/[nN]/.test(v)?'\n':v);
  for(const x of events)try{
+  if(x['RECURRENCE-ID'])continue;
   const val=k=>x[k]?.[0][0]||'',icsId=val('UID');
-  icsCheck(icsId&&icsId.length<=512&&!modified.has(icsId)&&val('STATUS')!=='CANCELLED'&&!x.RDATE&&!x.EXRULE&&!x.DURATION);
+  icsCheck(icsId&&icsId.length<=512&&val('STATUS')!=='CANCELLED'&&!x.RDATE&&!x.EXRULE&&!x.DURATION);
   const a=icsDate(x.DTSTART[0]),{date,time}=a;
   let minutes=time?30:0,repeat=null,exceptions={};
   if(x.DTEND){
@@ -611,7 +630,7 @@ function parseIcs(text){
    if(time)icsCheck(x.DTSTART[0][0].slice(0,8)===date.replaceAll('-',''));
    const days=r.BYDAY?r.BYDAY.split(',').map(d=>['MO','TU','WE','TH','FR','SA','SU'].indexOf(d)):[];
    icsCheck(!days.length||unit==='week'&&!days.includes(-1)&&days.includes(weekday(date)));
-   icsCheck(!(unit==='month'&&+date.slice(-2)>28)&&!(unit==='year'&&date.endsWith('-02-29')));
+
    let until='';
    if(r.UNTIL){const u=icsDate([r.UNTIL.replace(/(T\d{4})\d\d(Z?)$/,'$100$2'),x.DTSTART[0][1]]);until=u.time&&u.time<time?add(u.date,-1):u.date}
    repeat=normalizeRepeat({unit,interval,count,days,until,end:r.COUNT?'count':until?'until':'never'},date);
@@ -621,14 +640,23 @@ function parseIcs(text){
   const title=clean(unescapeText(val('SUMMARY')),160);
   icsCheck(title);
   rows.push({icsId,title,date,time,minutes,repeat,exceptions,description:unescapeText(val('DESCRIPTION')),notes:'',links:'',done:false,deadline:'',moves:0})
- }catch{}
- return {rows,skipped:events.length-rows.length}
+ }catch{skip('Неподдерживаемое или отменённое событие')}
+ for(const x of overrides)try{
+  const val=k=>x[k]?.[0][0]||'', parent=rows.find(t=>t.icsId===val('UID')&&t.repeat);
+  icsCheck(parent);const original=icsDate(x['RECURRENCE-ID'][0]).date;
+  if(val('STATUS')==='CANCELLED'){parent.exceptions[original]={deleted:true};continue}
+  const a=icsDate(x.DTSTART[0]);let minutes=parent.minutes;
+  if(x.DTEND){const b=icsDate(x.DTEND[0]);if(a.time){minutes=(b.ms-a.ms)/60000;icsCheck(b.date===a.date&&minutes>=0&&minutes<=1440)}else icsCheck(!b.time&&b.date===add(a.date,1))}
+  const ex={date:a.date,time:a.time,minutes};if(val('SUMMARY'))ex.title=clean(unescapeText(val('SUMMARY')),160);if(x.DESCRIPTION)ex.description=unescapeText(val('DESCRIPTION'));parent.exceptions[original]=ex;
+ }catch{skip('Не удалось перенести изменение серии')}
+ return {rows,skipped,reasons}
 }
 function newIcs(rows,client){
- const ids=new Set(),keys=new Set(),out=[];
+ const ids=new Set(),manualKeys=new Set(),out=[];
  function seen(t){
-  const k=JSON.stringify([t.date,t.time,t.title]),dup=ids.has(t.icsId)||keys.has(k);
-  ids.add(t.icsId);keys.add(k);return dup
+  const k=JSON.stringify([t.date,t.time,t.title]);
+  if(t.icsId){const dup=ids.has(t.icsId)||manualKeys.has(k);ids.add(t.icsId);return dup}
+  manualKeys.add(k);return false
  }
  state.tasks.filter(t=>t.client===client).forEach(seen);
  for(const t of rows)if(!seen(t))out.push(t);
@@ -647,15 +675,15 @@ async function readIcs(file){
   if(file.size>5000000)throw Error('Максимальный размер файла 5 МБ');
   const data=await file.text();if(n!==readNo)return;
   calendarFile=parseIcs(data);showIcs()
- }catch(err){$('icsInfo').textContent=err.message}
+ }catch(err){if(n===readNo)$('icsInfo').textContent=err.message}
 }
 function showIcs(){
  available=[];$('icsList').replaceChildren();$('icsInfo').textContent='';$('icsAll').checked=false;
  $('icsGo').disabled=true;
  if(!calendarFile)return;
- const {rows,skipped}=calendarFile;
+ const {rows,skipped,reasons}=calendarFile;
  available=newIcs(rows,$('icsClient').value);
- $('icsInfo').textContent='Новых — '+available.length+' · Совпадений — '+(rows.length-available.length)+' · Пропущено — '+skipped;
+ $('icsInfo').textContent='Новых — '+available.length+' · Совпадений — '+(rows.length-available.length)+' · Пропущено — '+skipped+(skipped?' ('+Object.entries(reasons||{}).map(([k,v])=>k+': '+v).join('; ')+')':'');
  $('icsList').innerHTML=available.map(t=>'<label style="display:flex;gap:10px;padding:8px;border-bottom:1px solid #ddd;overflow-wrap:anywhere"><input style="width:auto" type="checkbox"><span>'+esc(t.title)+'<br><small>'+t.date+' · '+(t.time||'Весь день')+(t.repeat?' · ↻ вся серия':'')+'</small></span></label>').join('');
  $('icsGo').disabled=!available.length
 }
@@ -665,7 +693,7 @@ function importIcs(){
  try{
   const old=localStorage.getItem(KEY);
   if(old&&JSON.stringify(normalizeState(JSON.parse(old)))!==JSON.stringify(normalizeState(state)))return $('icsInfo').textContent='Данные изменились. Обнови страницу и повтори импорт.';
-  const tasks=newIcs(items,client).map(t=>({...t,id:uid(),client,description:$('icsDesc').checked?t.description:''}));
+  const tasks=newIcs(items,client).map(t=>({...t,id:uid(),client,description:$('icsDesc').checked?t.description:'',exceptions:Object.fromEntries(Object.entries(t.exceptions).map(([k,v])=>{const ex={...v};if(!$('icsDesc').checked)delete ex.description;return [k,ex]}))}));
   const next={...state,demo:false,tasks:state.tasks.concat(tasks)};
   normalizeState(next);
   localStorage.setItem(KEY,JSON.stringify(next));state=next

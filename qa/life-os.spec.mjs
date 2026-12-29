@@ -1,0 +1,118 @@
+import {test,expect} from '@playwright/test';
+const base='http://127.0.0.1:8080';
+test.beforeEach(async({page})=>{await page.goto(base+'/work/');});
+test('startup and unique DOM ids',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.reload();
+ await expect(page.locator('#calendarGrid')).toBeVisible();
+ expect(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return ids.length===new Set(ids).size})).toBe(true);
+ expect(errors).toEqual([]);
+});
+test('exactly one today in month',async({page})=>{
+ await page.evaluate(()=>goToday());await expect(page.locator('.daycell.today')).toHaveCount(1);
+});
+test('weekly layout and navigation',async({page})=>{
+ await page.evaluate(()=>{setView('week');if(!state.compact)switchWeek()});
+ await expect(page.locator('#columns .stackDay')).toHaveCount(7);
+ await expect(page.locator('#columns .now')).toHaveCount(1);
+ await page.evaluate(()=>moveDay(7));await expect(page.locator('#columns .now')).toHaveCount(0);
+});
+test('recurrence and isolated completion',async({page})=>{
+ const result=await page.evaluate(()=>{const t={id:'qa',title:'QA',client:state.clients[0].id,date:'2026-12-01',time:'',minutes:0,deadline:'',done:false,moves:0,repeat:{unit:'day',interval:1,end:'count',count:3,days:[]},exceptions:{'2026-12-02':{done:true}}};return occurrencesBetween([t],'2026-12-01','2026-12-31').map(o=>[o.date,o.done])});
+ expect(result).toEqual([['2026-12-01',false],['2026-12-02',true],['2026-12-03',false]]);
+});
+test('backup roundtrip',async({page})=>{
+ expect(await page.evaluate(()=>JSON.stringify(normalizeState(JSON.parse(JSON.stringify(state))))===JSON.stringify(normalizeState(state)))).toBe(true);
+});
+test('ICS all-day and duplicates',async({page})=>{
+ const result=await page.evaluate(()=>{const data=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-unique','DTSTART;VALUE=DATE:20261229','DTEND;VALUE=DATE:20261230','SUMMARY:QA test','END:VEVENT','END:VCALENDAR'].join('\r\n');const p=parseIcs(data);return {count:p.rows.length,date:p.rows[0]?.date,time:p.rows[0]?.time,unique:newIcs([...p.rows,...p.rows],state.clients[0].id).length}});
+ expect(result).toEqual({count:1,date:'2026-12-29',time:'',unique:1});
+});
+test('mobile viewport',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.reload();
+ await expect(page.locator('#calendarGrid')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
+});
+test('personal startup',async({page})=>{const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/');expect(errors).toEqual([]);});
+
+test('distinct ICS events with identical title and date must survive',async({page})=>{
+ const n=await page.evaluate(()=>newIcs([{icsId:'qa-a',title:'QA same',date:'2026-12-29',time:''},{icsId:'qa-b',title:'QA same',date:'2026-12-29',time:''}],state.clients[0].id).length);
+ expect(n).toBe(2);
+});
+test('moved recurrence enters target date',async({page})=>{
+ const n=await page.evaluate(()=>{const t={id:'qa',title:'QA',client:state.clients[0].id,date:'2026-12-01',time:'',minutes:0,deadline:'',repeat:{unit:'day',interval:1,end:'count',count:2,days:[]},exceptions:{'2026-12-02':{date:'2026-12-10'}}};return occurrencesBetween([t],'2026-12-10','2026-12-10').length});expect(n).toBe(1);
+});
+test('invalid backup rejected',async({page})=>{expect(await page.evaluate(()=>{try{normalizeState({clients:[],tasks:[]});return false}catch{return true}})).toBe(true)});
+test('calendar filtering',async({page})=>{await page.evaluate(()=>toggleAll(false));await expect(page.locator('.cal-event')).toHaveCount(0);await page.evaluate(()=>toggleAll(true));});
+test('storage survives reload',async({page})=>{await page.evaluate(()=>{state.displayName='QA synthetic';update()});await page.reload();expect(await page.evaluate(()=>state.displayName)).toBe('QA synthetic')});
+test('leap year date validation',async({page})=>{expect(await page.evaluate(()=>[validDate('2028-02-29'),validDate('2027-02-29')])).toEqual([true,false])});
+test('ICS cancelled event excluded',async({page})=>{expect(await page.evaluate(()=>parseIcs(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-cancel','DTSTART;VALUE=DATE:20261229','SUMMARY:QA','STATUS:CANCELLED','END:VEVENT','END:VCALENDAR'].join('\r\n')).rows.length)).toBe(0)});
+test('task text is escaped',async({page})=>{expect(await page.evaluate(()=>esc('<img src=x onerror=alert(1)>').includes('<img'))).toBe(false)});
+
+test('calendar deletion protects populated calendars',async({page})=>{
+ const result=await page.evaluate(()=>{const c=state.clients[0];state.clients.push({id:'qa-empty',name:'QA',color:'#123456',visible:true});state.tasks.push({id:'qa-protect',client:c.id,title:'QA',date:'2026-12-29',exceptions:{}});clientEditing=c.id;const old=window.alert;window.alert=()=>{};try{deleteClient();return state.clients.some(x=>x.id===c.id)&&state.tasks.some(x=>x.id==='qa-protect')}finally{window.alert=old}});expect(result).toBe(true);
+});
+test('bulk reset cancellation preserves all data',async({page})=>{
+ expect(await page.evaluate(()=>{const before=JSON.stringify(state);const old=window.confirm;window.confirm=()=>false;try{clearDemo();return JSON.stringify(state)===before}finally{window.confirm=old}})).toBe(true);
+});
+test('bulk reset confirmed leaves valid empty calendar',async({page})=>{
+ expect(await page.evaluate(()=>{const old=window.confirm;window.confirm=()=>true;try{clearDemo();return state.clients.length===1&&state.tasks.length===0&&normalizeState(state).tasks.length===0}finally{window.confirm=old}})).toBe(true);
+});
+test('monthly 31st skips short months',async({page})=>{
+ expect(await page.evaluate(()=>originalDates({date:'2027-01-31',repeat:{unit:'month',interval:1,end:'count',count:3}},'2027-06-30'))).toEqual(['2027-01-31','2027-03-31','2027-05-31']);
+});
+test('weekly multiple weekdays and end date',async({page})=>{
+ expect(await page.evaluate(()=>originalDates({date:'2026-12-28',repeat:{unit:'week',interval:2,days:[0,2],end:'until',until:'2027-01-13'}},'2027-02-01'))).toEqual(['2026-12-28','2026-12-30','2027-01-11','2027-01-13']);
+});
+test('yearly leap day',async({page})=>{
+ expect(await page.evaluate(()=>originalDates({date:'2028-02-29',repeat:{unit:'year',interval:1,end:'count',count:2}},'2033-01-01'))).toEqual(['2028-02-29','2032-02-29']);
+});
+test('backup rejects duplicate calendar identifiers',async({page})=>{
+ expect(await page.evaluate(()=>{try{normalizeState({...state,clients:[state.clients[0],state.clients[0]]});return false}catch{return true}})).toBe(true);
+});
+test('storage quota failure visibly reported',async({page})=>{
+ expect(await page.evaluate(()=>{const old=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw new DOMException('QA','QuotaExceededError')};try{save();return !storageOK&&$('storage').textContent.includes('недоступно')}finally{Storage.prototype.setItem=old}})).toBe(true);
+});
+test('offline reload after service worker activation',async({page,context})=>{
+ await page.evaluate(async()=>{await navigator.serviceWorker.ready});await page.reload();
+ await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+ await page.evaluate(()=>{state.displayName='QA offline';update()});
+ await context.setOffline(true);try{await page.reload();await expect(page.locator('#calendarGrid')).toBeVisible();expect(await page.evaluate(()=>state.displayName)).toBe('QA offline')}finally{await context.setOffline(false)}
+});
+test('1000 tasks occurrence calculation',async({page})=>{
+ const result=await page.evaluate(()=>{const tasks=Array.from({length:1000},(_,i)=>({id:'qa-'+i,title:'QA '+i,client:state.clients[0].id,date:'2026-12-01',time:'',minutes:0,deadline:'',done:false,exceptions:{}}));const start=performance.now();const count=occurrencesBetween(tasks,'2026-12-01','2026-12-31').length;return {count,ms:performance.now()-start}});expect(result.count).toBe(1000);expect(result.ms).toBeLessThan(3000);
+});
+
+test('working calendar reset requires second confirmation',async({page})=>{
+ expect(await page.evaluate(()=>{const before=JSON.stringify(state);let calls=0;const c=window.confirm,b=backup;window.confirm=()=>++calls===1;backup=()=>{};try{resetCalendars();return calls===2&&JSON.stringify(state)===before}finally{window.confirm=c;backup=b}})).toBe(true);
+});
+test('working calendar reset preserves recovery snapshot',async({page})=>{
+ expect(await page.evaluate(()=>{const before=JSON.stringify(state);const c=window.confirm,b=backup;window.confirm=()=>true;backup=()=>{};try{resetCalendars();return localStorage.getItem(KEY+'-before-reset')===before&&state.tasks.length===0&&state.clients.length===1}finally{window.confirm=c;backup=b}})).toBe(true);
+});
+test('working reset aborts if backup storage fails',async({page})=>{
+ expect(await page.evaluate(()=>{const before=JSON.stringify(state);const c=window.confirm,s=Storage.prototype.setItem;window.confirm=()=>true;Storage.prototype.setItem=()=>{throw Error('QA quota')};try{resetCalendars();return JSON.stringify(state)===before}finally{window.confirm=c;Storage.prototype.setItem=s}})).toBe(true);
+});
+test('regular week today is independent of selected date',async({page})=>{
+ await page.evaluate(()=>{goToday();setView('week');if(state.compact)switchWeek()});
+ await expect(page.locator('#weekGrid .wkHead.now')).toHaveCount(1);
+ await page.evaluate(()=>moveDay(7));await expect(page.locator('#weekGrid .wkHead.now')).toHaveCount(0);
+});
+
+test('ICS moved occurrence retains parent series',async({page})=>{
+ const result=await page.evaluate(()=>{const p=parseIcs(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-series','DTSTART;VALUE=DATE:20261228','RRULE:FREQ=DAILY;COUNT=3','SUMMARY:QA series','END:VEVENT','BEGIN:VEVENT','UID:qa-series','RECURRENCE-ID;VALUE=DATE:20261229','DTSTART;VALUE=DATE:20270102','SUMMARY:QA moved','END:VEVENT','END:VCALENDAR'].join('\r\n'));return {skipped:p.skipped,rows:p.rows.length,exception:p.rows[0]?.exceptions['2026-12-29']}});expect(result).toEqual({skipped:0,rows:1,exception:{date:'2027-01-02',time:'',minutes:0,title:'QA moved'}});
+});
+test('ICS cancelled occurrence does not cancel series',async({page})=>{
+ const p=await page.evaluate(()=>parseIcs(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-series','DTSTART;VALUE=DATE:20261228','RRULE:FREQ=DAILY;COUNT=3','SUMMARY:QA series','END:VEVENT','BEGIN:VEVENT','UID:qa-series','RECURRENCE-ID;VALUE=DATE:20261229','STATUS:CANCELLED','END:VEVENT','END:VCALENDAR'].join('\r\n')));expect(p.rows.length).toBe(1);expect(p.rows[0].exceptions['2026-12-29']).toEqual({deleted:true});expect(p.skipped).toBe(0);
+});
+test('ICS monthly 31st supported',async({page})=>{
+ const p=await page.evaluate(()=>parseIcs(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-month','DTSTART;VALUE=DATE:20270131','RRULE:FREQ=MONTHLY;COUNT=3','SUMMARY:QA monthly','END:VEVENT','END:VCALENDAR'].join('\r\n')));expect(p.rows.length).toBe(1);expect(p.skipped).toBe(0);
+});
+test('ICS unsupported recurrence reports reason',async({page})=>{
+ const p=await page.evaluate(()=>parseIcs(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-unsupported','DTSTART;VALUE=DATE:20261228','RRULE:FREQ=MONTHLY;BYDAY=MO;BYSETPOS=-1','SUMMARY:QA unsupported','END:VEVENT','END:VCALENDAR'].join('\r\n')));expect(p.skipped).toBe(1);expect(Object.values(p.reasons)).toEqual([1]);
+});
+
+test('recover working calendars after reset',async({page})=>{
+ expect(await page.evaluate(()=>{const before=JSON.stringify(normalizeState(state));const c=window.confirm,b=backup;window.confirm=()=>true;backup=()=>{};try{resetCalendars();recoverReset();return JSON.stringify(normalizeState(state))===before}finally{window.confirm=c;backup=b}})).toBe(true);
+});
+test('ICS description and time survive parsing and normalization',async({page})=>{
+ const result=await page.evaluate(()=>{const p=parseIcs(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-time','DTSTART:20261229T103000','DTEND:20261229T113000','SUMMARY:QA','DESCRIPTION:QA description','END:VEVENT','END:VCALENDAR'].join('\r\n'));const t=normalizeState({...state,tasks:[{...p.rows[0],id:'qa-time',client:state.clients[0].id}]}).tasks[0];return [t.time,t.minutes,t.description]});expect(result).toEqual(['10:30',60,'QA description']);
+});
