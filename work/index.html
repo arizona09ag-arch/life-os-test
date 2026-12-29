@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#910029"><title>LIFE OS — Work</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--ink:#29313d;--muted:#586674;--paper:#fff;--line:#dce4e9;--soft:#ecf4f7;--red:#910029;--red2:#6c001f;--shadow:0 12px 30px #21334513,0 2px 6px #2133450c,inset 0 1px 0 #fff;--radius:23px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 86% 0%,#fff,transparent 48%),linear-gradient(135deg,#ecf4f7,#dce5ed);background-attachment:fixed;color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #910029;outline-offset:3px}input,select{min-width:0;max-width:100%;border:1px solid #cbd6de;border-radius:11px;background:white;padding:10px 12px}button:disabled{opacity:.45;cursor:default}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,42px);line-height:1.13;letter-spacing:-1.6px;font-weight:720}h2{font-size:17px;font-weight:700;letter-spacing:-.3px}h3{font-size:14px}.muted{color:var(--muted);font-size:12px}.eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:750;color:#64707c}.shell{max-width:1640px;margin:auto;padding:24px;display:grid;grid-template-columns:246px minmax(0,1fr);gap:22px;align-items:start}.sidebar,.card{background:linear-gradient(150deg,#fff,#f8fbfd);border:1px solid #fff;border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.sidebar{position:sticky;top:20px;padding:20px;display:grid;gap:20px;max-height:calc(100dvh - 40px);overflow:auto}.brand{display:flex;align-items:center;gap:12px}.mark{width:43px;height:43px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#a7103c,#760021);color:white;box-shadow:inset 0 1px 0 #ffffff60,0 4px 10px #91002930;font-size:12px;line-height:1.05;font-weight:800;text-align:center}.brand b{font-size:21px;letter-spacing:-.8px;display:block}.brand small{font-size:10px;letter-spacing:1.8px;color:var(--muted)}.nav{display:grid;gap:6px}.nav button{padding:10px 12px;border-radius:11px;text-align:left;font-weight:650;color:#4b5966}.nav button.active{background:linear-gradient(140deg,#485160,#313744);color:#fff;box-shadow:inset 0 1px 0 #ffffff38,0 4px 8px #31374424}.nav button:not(.active):hover{background:#e8eff4}.tools{display:grid;gap:7px}.tools button{text-align:left}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:37px;padding:8px 13px;border-radius:11px;background:linear-gradient(150deg,#fff,#f0f4f7);border:1px solid #d5dfe6;box-shadow:0 2px 5px #2133450b,inset 0 1px 0 #fff;font-weight:650;white-space:nowrap}.btn:hover{filter:brightness(.97)}.btn.primary{background:linear-gradient(145deg,#a70835,#780021);border-color:#910029;color:#fff;box-shadow:inset 0 1px 0 #ffffff38,0 4px 10px #91002926}.btn.small{font-size:12px;padding:5px 9px;min-height:30px}.plain{font-size:12px;font-weight:650;color:var(--muted);padding:4px 2px}.plain:hover{text-decoration:underline}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spread{justify-content:space-between}.cal-controls{display:flex;gap:6px;margin:9px 0}.client-filter{display:flex;align-items:center;gap:7px;padding:6px 0}.client-filter label{display:flex;align-items:center;gap:8px;min-width:0;flex:1;cursor:pointer}.client-filter label span:last-child{overflow-wrap:anywhere;min-width:0;font-size:13px;font-weight:550}.client-filter input,.check{width:18px;height:18px;accent-color:var(--red);flex:none;margin:0}.dot{width:11px;height:11px;border-radius:4px;flex:none}.client-edit{font-size:14px;color:var(--muted);padding:4px;border-radius:6px}.client-edit:hover{background:#e1e9ee}.storage-note{border-top:1px solid var(--line);padding-top:12px;font-size:11px;color:var(--muted)}.header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:5px 0 19px}.header p{margin:5px 0 0}.header-actions{display:flex;flex-wrap:wrap;gap:8px}.main{min-width:0}.stats{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-bottom:15px}.card{padding:19px}.metric{padding:17px 19px;min-height:126px}.hero{background:linear-gradient(148deg,#a50b37,#780021);color:white;border-color:#ffffff72;box-shadow:0 12px 27px #91002922,inset 0 2px 0 #ffffff40;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;pointer-events:none;right:-65px;top:-95px;width:210px;height:210px;border:1px solid #ffffff50;border-radius:50%;box-shadow:0 0 0 23px #ffffff12,0 0 0 44px #ffffff0b}.hero>*{position:relative;z-index:1}.hero .muted{color:white}.big{font-size:34px;font-weight:730;line-height:1.2;letter-spacing:-1.4px;margin:9px 0 2px;font-variant-numeric:tabular-nums}.progress{height:6px;background:#dce5eb;border-radius:8px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:linear-gradient(#b7284e,#910029);border-radius:8px}.due-mini{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}.due-mini:last-child{border:0}.due-mini span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.due-mini time{font-weight:650;color:#910029;white-space:nowrap}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}.month-card{padding:16px;margin-bottom:14px}.month-title{font-size:20px;text-transform:capitalize}.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#dce4e9;gap:1px}.week-label{text-align:center;background:#edf3f7;padding:8px;color:#51616d;font-size:11px;font-weight:750}.daycell{min-width:0;min-height:112px;background:#fff;position:relative;padding:5px;cursor:pointer}.daycell.out{background:#f2f6f8}.daycell.selected{background:#fff1f4;box-shadow:inset 0 0 0 2px #910029}.daytop{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:5px}.daynum{height:26px;min-width:26px;padding:3px 6px;font-weight:700;border-radius:8px;text-align:center;font-size:12px}.today .daynum{background:#910029;color:white}.daycell.out .daynum{color:#7d8a95}.daycell.out.today .daynum{color:white}.day-add{font-size:16px;line-height:1;color:#65717d;padding:2px 5px;border-radius:6px}.day-add:hover{background:#ecf4f7}.cal-event{display:flex;align-items:center;gap:4px;border-left:3px solid var(--c);padding:4px 4px 4px 5px;background:#f0f4f7;border-radius:5px;margin:3px 0;min-width:0}.cal-event.done{background:#eef1f3}.cal-event .check{width:13px;height:13px}.cal-event button{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font-size:11px;font-weight:600;padding:0;line-height:1.4}.cal-event.done button{text-decoration:line-through;color:#66737c}.cal-more{font-size:10px;color:#910029;font-weight:650;padding:1px 5px}.mobile-dots{display:none}.event-row{display:flex;align-items:center;gap:10px;min-width:0;border-bottom:1px solid var(--line);padding:12px 0}.event-row:last-child{border:0}.event-time{font-size:13px;font-weight:700;width:54px;flex:none;font-variant-numeric:tabular-nums}.event-info{flex:1;min-width:0}.event-info b{font-size:14px;overflow-wrap:anywhere}.event-info .muted{display:block;overflow-wrap:anywhere;margin-top:3px}.event-row.done .event-info b{text-decoration:line-through;color:#697580}.event-info .warn{color:#910029;font-size:11px;font-weight:650}.event-date{font-size:12px;color:#64717e;font-weight:700;margin:13px 0 2px}.list-controls{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 6px}.list-controls input{flex:1;min-width:130px}.list-controls select{flex:none}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.agenda{margin-bottom:16px}.filters-details summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between}.filters-details summary::-webkit-details-marker{display:none}.filters-details summary:after{content:"⌄";color:var(--muted)}.filters-details[open] summary:after{content:"⌃"}.filter-summary{display:none}.notice{font-size:12px;background:#edf3f7;color:#526373;padding:10px 12px;border-radius:11px}.notice.warn{background:#fff1e0;color:#754619}.footer{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 3px 14px}.empty-banner{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap;font-size:12px;background:#fff;border:1px solid white;padding:10px 13px;border-radius:13px}.empty-banner span{flex:1}.dialog{width:min(530px,calc(100vw - 20px));max-height:90dvh;border:1px solid #fff;border-radius:24px;background:linear-gradient(150deg,#fff,#f5f8fa);box-shadow:0 25px 80px #17233255;padding:22px;color:var(--ink);overflow:auto}.dialog::backdrop{background:#18233175}.dialog form{display:grid;gap:12px}.field{display:grid;gap:5px;font-weight:650;font-size:12px}.field input,.field select{font-weight:450;width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.close{font-size:24px;line-height:1;padding:2px 6px}.dialog-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:5px}.danger{color:#910029;font-weight:650;margin-right:auto}.repeat-panel{border:1px solid #cfdbe4;background:#edf3f7;border-radius:13px;padding:12px;display:grid;gap:10px}.weekdays{display:flex;gap:5px;flex-wrap:wrap}.weekdays label{display:flex;align-items:center;gap:2px;font-size:11px;background:#fff;border:1px solid #d9e3ea;border-radius:8px;padding:5px 7px}.weekdays input{accent-color:#910029;margin:0}.scope-box{display:flex;gap:6px;flex-wrap:wrap}.scope-box button{flex:1;white-space:normal}.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.report-preview{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:9px;padding:8px}.report-preview table{border-collapse:collapse;width:100%;font-size:12px}.report-preview th,.report-preview td{text-align:left;padding:6px;border-bottom:1px solid #e4e9ed}.report-preview td:first-child{white-space:nowrap}.report-preview th{color:#526373}.printonly{display:none}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#29313d;color:#fff;border-radius:12px;padding:12px 18px;font-size:13px;z-index:20;box-shadow:0 6px 22px #0003;max-width:90vw}[hidden]{display:none!important}
+@media(max-width:1130px){.shell{grid-template-columns:210px minmax(0,1fr);gap:13px;padding:15px}.sidebar{padding:15px}.metric{padding:14px}.card{padding:15px}.daycell{min-height:99px;padding:4px}.cal-event button{font-size:10px}.cal-event{gap:3px;padding:3px}.stats{gap:9px}} 
+@media(max-width:800px){.shell{display:block;padding:12px;max-width:700px}.sidebar{position:static;max-height:none;overflow:visible;margin-bottom:14px;padding:13px;gap:11px}.brand{margin-bottom:0}.nav{display:flex;gap:5px;overflow:auto}.nav button{flex:1;white-space:nowrap;text-align:center;padding:8px 10px;font-size:12px}.filters-details:not([open]) .filter-summary{display:block}.tools{display:flex;flex-wrap:wrap;gap:6px}.tools .btn{min-height:30px;font-size:12px;padding:5px 9px}.storage-note{padding-top:7px}.header{margin-bottom:12px}.stats{grid-template-columns:1fr 1fr;gap:9px}.stats .metric:last-child{grid-column:span 2;min-height:auto}.metric{padding:13px;min-height:104px}.big{font-size:28px}.month-card{padding:11px}.month-title{font-size:17px}.daycell{min-height:62px;padding:3px}.daytop{margin-bottom:1px}.daynum{font-size:11px;min-width:23px;height:23px;padding:3px}.day-add{display:none}.cal-event{display:none}.mobile-dots{display:flex;flex-wrap:wrap;gap:2px;margin:4px 3px}.mobile-dots i{width:7px;height:7px;border-radius:3px;background:var(--c)}.cal-more{font-size:10px;display:block}.week-label{font-size:10px;padding:6px 2px}.event-time{width:42px;font-size:12px}.event-row{gap:7px}.event-info b{font-size:13px}.event-row .btn{padding:5px 7px;font-size:11px}.dialog{padding:16px;max-height:88dvh}.dialog input,.dialog select{font-size:16px}.header-actions{flex:1}.header-actions .btn{flex:1}.footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media(max-width:420px){.shell{padding:8px}.daycell{min-height:55px}.metric{padding:11px}.card{padding:12px}.month-card{padding:8px}.month-card .card-head{gap:5px}.month-card .btn.small{padding:4px 7px}.event-row .muted{font-size:11px}.event-time{width:38px}.list-controls input{min-width:120px}.dialog-actions .btn{padding:7px 9px}}
+@media print{ @page{size:A4 landscape;margin:10mm}body{background:white!important;color:black!important}.shell,dialog,.toast{display:none!important}.printonly{display:block!important}.printonly h1{font-size:23px;margin:0 0 8px}.printonly p{margin:0 0 10px}.printonly table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}.printonly th,.printonly td{border:1px solid #aeb8bf;padding:5px;vertical-align:top;overflow-wrap:anywhere}.printonly th{background:#e8edf1}.printonly .pcell{min-height:50px}.printonly .print-entry{margin:3px 0;padding-left:4px;border-left:3px solid var(--c)}.printonly .print-list{margin-top:14px;table-layout:auto}.printonly tr{break-inside:avoid}.printonly .out{background:#f3f5f7}.printonly .print-entry.done{text-decoration:line-through}.printonly *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.field textarea{width:100%;resize:vertical;font-family:inherit;line-height:1.45;font-weight:400;border:1px solid #cbd6de;border-radius:12px;padding:10px;background:white;color:var(--ink);font-size:16px}
+#reader{width:min(590px,96vw);overflow-wrap:anywhere}
+#reader h2{line-height:1.2;font-size:23px}
+#reader h3{margin:18px 0 5px;color:var(--red);font-size:14px}
+#reader article{white-space:pre-wrap;line-height:1.6;font-size:16px;user-select:text}
+#reader a{color:var(--red);text-underline-offset:3px}
+#reader .dialog-actions{position:sticky;bottom:0;background:#f6f9fa;padding:10px 0}
+#reader .dialog-head{align-items:flex-start}
+#reader .muted{margin:8px 0}
+#reader button{min-height:40px}
+.event-info{text-align:left;padding:0;overflow-wrap:anywhere}
+.event-info:hover b{text-decoration:underline}
+#copyFallback{width:100%;height:130px}
+#weekGrid{display:grid;grid-template-columns:58px repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+.wkHead,.wkCorner,.wkHour{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;background:#edf3f7;padding:4px;flex-wrap:wrap}
+.wkHour,.wkCorner{justify-content:center;text-align:center;color:#55616e}
+.wkHead button{padding:7px 3px;font-weight:700}
+.wkHead button:last-child{font-size:17px;color:var(--red)}
+.wkCell{background:white;padding:3px;min-height:54px}
+#weekPanel .chosen{background:#fff1f4}
+.wkItem{display:flex;gap:5px;align-items:flex-start;background:#f1f5f8;border-left:3px solid var(--accent);border-radius:7px;margin:3px 0;padding:6px 4px}
+.wkItem .check{width:14px;height:14px;margin-top:2px}
+.wkItem button{padding:0;text-align:left;font-size:12px;overflow-wrap:anywhere;min-width:0;flex:1}
+.wkItem small{display:block;color:var(--muted);margin-top:3px}
+.finished button{text-decoration:line-through;color:var(--muted)}
+#weekMobile{display:none}
+@media(max-width:1050px){#weekGrid{display:none}#weekMobile{display:grid;gap:8px;margin-top:10px}.wkDay{padding:8px;border:1px solid var(--line);border-radius:13px}.wkHead{background:transparent;padding:0}.wkHead button,.wkItem button{font-size:14px}.wkDay small{color:var(--muted)}.wkItem{padding:9px;gap:10px}.wkItem .check{width:18px;height:18px}}
+@media(max-width:800px){.nav{display:grid;grid-template-columns:repeat(4,1fr)}.nav button{padding:10px 2px}}
+@media(max-width:390px){.nav{grid-template-columns:1fr 1fr}}
+#profileName{padding:1px 0;text-align:left;color:var(--red);font-weight:650;overflow-wrap:anywhere}
+#profileName:after{content:" ✎";font-size:14px}
+.brand>div:last-child{min-width:0}
+#leftOver{background:#fff7ed;border:1px solid #efd6b6;border-radius:15px;margin-bottom:12px;padding:12px 15px}
+#leftOver summary{color:#80350d;font-weight:700;cursor:pointer}
+.unclosed{display:flex;align-items:center;gap:8px;margin-top:8px}
+.leftName{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.leftName small{display:block;color:var(--muted)}
+.wkItem,.cal-event,.cal-event.done{color:var(--fg);background:var(--accent);border:0}
+.wkItem small,.cal-event.done button{color:inherit}
+.wkItem.finished button{color:inherit;text-decoration:line-through}
+.wkItem .check,.cal-event .check{accent-color:#29313d}
+#columns{display:grid;grid-template-columns:repeat(7,minmax(115px,1fr));gap:5px;overflow-x:auto;margin-top:12px;padding-bottom:8px;scroll-snap-type:x proximity}
+.stackDay{background:#f1f5f8;border-radius:12px;padding:4px;scroll-snap-align:start}
+.stackDay.now{box-shadow:inset 0 0 0 2px var(--red)}
+.stackDay.now .wkHead{background:var(--red);color:white}
+.stackDay.now .wkHead button{color:inherit}
+.stackDay .wkHead{border-radius:8px;padding:0 4px}
+.stackDay .tally{font-size:11px;padding:4px;color:#51616d}
+.stackDay .wkItem{margin:3px 0;padding:4px;gap:4px;align-items:start}
+.stackDay .wkItem button{font-size:12px;line-height:1.28}
+.stackDay .wkItem small{display:none}
+.stackDay .check{height:15px;width:15px;margin:0}
+#density[aria-pressed=true]{background:#393f4b;color:white}
+@media(max-width:800px){#columns{grid-template-columns:repeat(7,minmax(126px,42%))}.stackDay .wkItem{padding:7px 4px}.stackDay .check{width:17px;height:17px}}
+</style></head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><div class="mark">LIFE<br>OS</div><div><b>LIFE OS</b><button id="profileName" title="Изменить имя" onclick="editName()">WORK</button></div></div>
+ <nav class="nav" aria-label="Режим просмотра"><button id="navMonth" onclick="setView('month')">▦ Месяц</button><button id="navWeek" onclick="setView('week')">Неделя</button><button id="navDay"  onclick="setView('day')">◷ День</button><button id="navAll" onclick="setView('all')">☷ Карта дел</button></nav>
+ <details id="filterDetails" class="filters-details" open><summary>Календари <span id="filterCount" class="filter-summary muted"></span></summary><div class="cal-controls"><button class="btn small" onclick="toggleAll(true)">Все</button><button class="btn small" onclick="toggleAll(false)">Скрыть</button></div><div id="filters"></div><button class="btn small" onclick="openClient()">＋ Календарь</button></details>
+ <div class="tools"><button class="btn small" onclick="openIcs()">↑ Импорт .ics</button><button class="btn small" onclick="openReport()">↓ Отчёт по клиенту</button><button class="btn small" onclick="backup()">↓ Копия данных</button><button class="btn small" onclick="$('restore').click()">↑ Восстановить</button><button id="install" class="btn small primary" hidden>Установить LIFE OS Work</button><input id="restore" type="file" accept=".json,application/json" hidden onchange="restoreFile(this)"></div>
+ <div class="storage-note" id="storage">Данные хранятся на устройстве.</div>
+</aside>
+<main class="main">
+ <header class="header"><div><div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div><h1>Все клиенты. Один календарь.</h1><p class="muted" id="dateCaption"></p></div><div class="header-actions"><button class="btn" onclick="openReport()">Отчёт</button><button class="btn primary" onclick="openTask()">＋ Задача</button></div></header>
+ <div id="demoBanner" class="empty-banner" hidden><span>Демо-данные. Клиенты и задания вымышлены.</span><button class="btn small" onclick="clearDemo()">Начать с нуля</button><button class="plain" onclick="keepDemo()">Оставить пример</button></div>
+ <div class="stats"><article class="card hero metric"><h2>Фокус дня</h2><div class="big" id="doneCount"></div><div class="muted" id="focusLabel"></div></article><article class="card metric"><h2>Нагрузка дня</h2><div class="big" id="duration"></div><div class="muted">Запланировано · ориентир 8 часов</div><div class="progress"><i id="progressBar"></i></div></article><article class="card metric"><div class="row spread"><h2>Ближайшие сроки</h2><button class="plain" onclick="setView('all')">Все ↗</button></div><div id="deadlines"></div></article></div>
+ <details id="leftOver" hidden><summary id="leftCount"></summary><div id="leftItems"></div></details>
+<section class="card month-card" id="monthPanel"><div class="card-head"><div class="row"><button class="btn small" aria-label="Предыдущий месяц" onclick="moveMonth(-1)">‹</button><h2 class="month-title" id="monthTitle"></h2><button class="btn small" aria-label="Следующий месяц" onclick="moveMonth(1)">›</button></div><div class="row"><button class="btn small" onclick="goToday()">Сегодня</button><input type="month" id="monthPicker" aria-label="Выбрать месяц" onchange="pickMonth(this.value)"></div></div><div class="cal-grid" id="calendarGrid"></div></section>
+ <section id="weekPanel" class="card month-card" hidden>
+<div class="card-head"><div class="row"><button class="btn small" aria-label="Предыдущая неделя" onclick="moveDay(-7)">‹</button><h2 id="weekTitle"></h2><button class="btn small" aria-label="Следующая неделя" onclick="moveDay(7)">›</button></div>
+<div class="row"><button class="btn small" onclick="goToday()">Сегодня</button><button class="btn small" id="density" onclick="switchWeek()">Компактно</button><button class="btn small" id="weekSave" onclick="previewWeek()">Экспорт недели · ICS</button></div></div>
+<p class="muted" id="weekCount"></p><div id="columns" hidden></div><div id="regular"><div id="weekGrid"></div><div id="weekMobile"></div></div></section>
+<section class="card agenda"  id="agendaPanel"><div class="card-head"><div><h2 id="agendaTitle"></h2><div class="muted" id="agendaSubtitle"></div></div><div class="row"><button class="btn small" aria-label="Предыдущий день" onclick="moveDay(-1)">‹</button><input type="date" id="dayPicker" aria-label="Выбрать день" onchange="selectDay(this.value)"><button class="btn small" aria-label="Следующий день" onclick="moveDay(1)">›</button><button class="btn small primary" onclick="openTask()">＋ Дело</button></div></div><div class="list-controls"><input type="search" id="search" placeholder="Задачи, клиенты, заметки и ссылки" oninput="renderAgenda()"><select id="status" aria-label="Статус" onchange="renderAgenda()"><option value="all">Все задачи</option><option value="open">Не выполнены</option><option value="done">Выполнены</option></select></div><div id="agendaList"></div></section>
+ <footer class="footer"><span>LIFE OS Work / 0.7</span><span>Автосинхронизация с Google пока не подключена.</span></footer>
+</main></div>
+<dialog class="dialog" id="weekExport" aria-labelledby="weekLabel"><form method="dialog">
+<div class="dialog-head"><h2 id="weekLabel">Экспорт недели</h2><button class="close" aria-label="Закрыть">×</button></div>
+<p id="weekSummary" class="muted"></p><p>В файл попадут все события видимых календарей. Повторы сохранятся отдельными событиями за неделю.</p>
+<p>По умолчанию каждое событие называется «Занято». Имена календарей, описания, заметки и ссылки не выгружаются.</p>
+<label class="row"><input class="check" type="checkbox" id="shareNames">Включить названия задач</label>
+<p class="notice">На компьютере откройте настройки Google Календаря → Импорт и экспорт. Выберите файл и проверьте календарь назначения. Это разовая копия. Повторный импорт может создать дубли.</p>
+<div class="dialog-actions"><button class="btn">Отмена</button><button class="btn primary" type="button" onclick="saveWeek()">Скачать .ics</button></div></form></dialog>
+<dialog class="dialog" id="icsDlg" aria-labelledby="icsTitle" onclose="readNo++;calendarFile=null;available=[];$('icsList').replaceChildren();$('icsFile').value=''">
+<button style="float:right;font-size:22px" aria-label="Закрыть" onclick="$('icsDlg').close()">×</button>
+<h2 id="icsTitle">Импорт из календаря</h2>
+<p>Сначала сохрани копию данных. Файл читается на устройстве. Импорт разовый, без синхронизации.</p>
+<label class="field">Куда добавить<select id="icsClient" onchange="showIcs()"></select></label>
+<label class="field">Файл .ics до 5 МБ<input type="file" id="icsFile" accept=".ics,text/calendar" onchange="readIcs(this.files[0])"></label>
+<p class="muted">Время по устройству. Повторы идут по местному времени. Многодневные события, сложные серии и отмены пропускаются. Совпадения по ID или названию с датой и временем в этом календаре не обновляются.</p>
+<label><input style="width:auto" type="checkbox" id="icsDesc"> Перенести описания</label>
+<p><label><input style="width:auto" type="checkbox" id="icsAll" onchange="for(const c of $('icsList').querySelectorAll('input'))c.checked=this.checked"> Выбрать все новые</label></p>
+<div id="icsList" style="max-height:34vh;overflow:auto" onchange="$('icsAll').checked=!this.querySelector('input:not(:checked)')"></div>
+<p role="status" id="icsInfo"></p>
+<button class="btn primary" id="icsGo" onclick="importIcs()">Добавить выбранные</button>
+<button class="btn" onclick="$('icsDlg').close()">Отмена</button>
+</dialog>
+<dialog class="dialog" id="profile" aria-labelledby="profileTitle"><form id="profileForm"><h2 id="profileTitle">Имя в планере</h2><label class="field">Как к тебе обращаться?<input id="displayName" maxlength="48" placeholder="Например, Катя"></label><p class="muted">Имя видно на этом устройстве и сохраняется в резервной копии. Оставь поле пустым, чтобы вернуть WORK. Это не пароль.</p><div class="dialog-actions"><button type="button" class="btn" onclick="$('profile').close()">Отмена</button><button class="btn primary">Сохранить</button></div></form></dialog>
+<dialog id="taskDialog"  class="dialog"><form id="taskForm"><div class="dialog-head"><h2 id="taskHeading">Новая задача</h2><button type="button" class="close" aria-label="Закрыть" onclick="$('taskDialog').close()">×</button></div><div id="scopeNote" class="notice" hidden></div>
+ <label class="field">Название<input id="taskTitle" maxlength="160" placeholder="Например, согласовать макет" required></label>
+ <label class="field">Описание<textarea id="description" rows="3" placeholder="Текст публикации, сценарий или задание"></textarea></label>
+ <details id="extras"><summary style="cursor:pointer;color:var(--red);font-weight:600">Заметки и ссылки</summary>
+ <label class="field">Заметки<textarea id="notes" rows="2" placeholder="Комментарии и правки"></textarea></label>
+ <label class="field">Ссылки<textarea id="links" rows="2" placeholder="https://… или www.… по одной на строку"></textarea></label></details>
+
+ <label class="field">Календарь<select id="taskClient" required></select></label>
+ <div class="two"><label class="field">Дата<input type="date" id="taskDate" min="1900-01-01" max="2100-12-31" required onchange="refreshRepeatHint()"></label><label class="field">Крайний срок<input type="date" id="taskDeadline" min="1900-01-01" max="2100-12-31"></label></div>
+ <label class="row" style="cursor:pointer;font-weight:650;min-height:36px"><input class="check" type="checkbox" id="allDay" checked onchange="syncTime()"> Весь день</label>
+ <div class="two" id="timeRow" hidden><label class="field">Начало<input type="time" id="taskTime" disabled></label><label class="field">Длительность, мин<input type="number" id="taskMinutes" min="0" max="1440" step="1" required disabled></label></div>
+ <div id="repeatControl"><label class="field">Повтор<select id="repeatPreset" onchange="repeatChanged()"><option value="none">Не повторять</option><option value="daily">Каждый день</option><option value="weekly">Каждую неделю</option><option value="monthly">Каждый месяц</option><option value="yearly">Каждый год</option><option value="weekdays">По будням</option><option value="custom">Настроить повтор</option></select></label>
+ <div class="repeat-panel" id="repeatPanel" hidden><div class="two" id="repeatIntervalRow"><label class="field">Каждые<input id="repeatInterval" type="number" min="1" max="365" value="1" onchange="refreshRepeatHint()"></label><label class="field">Период<select id="repeatUnit" onchange="refreshRepeatHint()"><option value="day">Дни</option><option value="week">Недели</option><option value="month">Месяцы</option><option value="year">Годы</option></select></label></div><div id="weekdaysRow"><label class="field">Дни недели</label><div class="weekdays" id="weekdays"></div></div><label class="field">Окончание<select id="repeatEnd" onchange="refreshRepeatHint()"><option value="never">Без окончания</option><option value="until">До даты включительно</option><option value="count">После числа повторений</option></select></label><label class="field" id="untilRow">Последняя дата<input type="date" id="repeatUntil" min="1900-01-01" max="2100-12-31"></label><label class="field" id="countRow">Количество событий<input type="number" id="repeatCount" min="1" max="9999" value="10"></label><div class="muted" id="repeatHint"></div></div></div>
+ <p class="muted" id="taskFeedback" role="status"></p><div class="dialog-actions"><button type="button" class="danger" id="taskDelete" onclick="deleteTask()">Удалить</button><button type="button" class="btn" onclick="$('taskDialog').close()">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div>
+</form></dialog>
+<dialog id="scopeDialog" class="dialog"><div class="dialog-head"><h2>Повторяющаяся задача</h2><button class="close" onclick="$('scopeDialog').close()">×</button></div><p class="muted" style="margin:12px 0">Что хочешь изменить?</p><div class="scope-box"><button class="btn" onclick="chooseScope('one')">Только это событие</button><button class="btn primary" onclick="chooseScope('series')">Всю серию</button></div></dialog>
+<dialog id="clientDialog" class="dialog"><form id="clientForm"><div class="dialog-head"><h2 id="clientHeading">Новый календарь</h2><button type="button" class="close" onclick="$('clientDialog').close()">×</button></div><label class="field">Название клиента или проекта<input id="clientName" required maxlength="80"></label><label class="field">Цвет<input id="clientColor" type="color" value="#910029" style="height:45px;padding:4px"></label><div class="dialog-actions"><button class="danger" id="clientDelete" type="button" onclick="deleteClient()">Удалить</button><button type="button" class="btn" onclick="$('clientDialog').close()">Отмена</button><button class="btn primary">Сохранить</button></div></form></dialog>
+<dialog id="reportDialog" class="dialog"><div class="dialog-head"><h2>График работы / отчёт</h2><button class="close" onclick="$('reportDialog').close()">×</button></div><div class="report-grid" style="margin:14px 0"><label class="field">Календарь<select id="reportClient" onchange="renderReport()"></select></label><label class="field">Месяц<input type="month" id="reportMonth" onchange="renderReport()"></label></div><div class="notice" id="reportStats"></div><div class="report-preview" id="reportPreview" style="margin-top:10px"></div><div class="dialog-actions" style="margin-top:13px"><button class="btn" onclick="exportCSV()">Скачать CSV</button><button class="btn primary" onclick="printReport()">Печать / PDF</button></div><p class="muted" style="margin-top:8px">В окне печати можно сохранить PDF с календарём и списком задач.</p></dialog>
+<div id="printSheet" class="printonly"></div><div id="toast" class="toast" role="status" hidden></div>
+<dialog class="dialog" id="reader" aria-labelledby="readTitle">
+<div class="dialog-head"><h2 id="readTitle"></h2><button class="btn" aria-label="Закрыть" onclick="$('reader').close()">✕</button></div>
+<p class="muted" id="readMeta"></p><div id="readBody"></div>
+<div role="status" id="copyStatus"></div><textarea hidden readonly id="copyFallback"></textarea>
+<div class="dialog-actions"><button class="btn" id="copyText">Копировать текст</button><button class="btn" id="readEdit">Изменить</button><button class="btn primary" id="readDone"></button></div></dialog>
+<script>
+const fields=['description','notes','links'];
+function detailsOf(t,partial=false){
+ return Object.fromEntries(fields.filter(k=>!partial||typeof t[k]==='string').map(k=>[k,typeof t[k]==='string'?t[k]:'']))
+}
+function marks(o){return (o.notes||o.description?'▤ ':'')+(o.links||/(https?:\/\/|www\.)/i.test((o.description||'')+' '+(o.notes||''))?'🔗 ':'')}
+function richText(el,text){
+ const re=/(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+ let pos=0;
+ for(const m of text.matchAll(re)){
+  const raw=m[0].replace(/[.,!?;:»]+$/u,'').replace(/\)$/,'');
+  let url;try{url=new URL(/^www\./i.test(raw)?'https://'+raw:raw)}catch{continue}
+  if(!['http:','https:'].includes(url.protocol))continue;
+  const a=document.createElement('a');a.textContent=raw;a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';
+  el.append(text.slice(pos,m.index),a);pos=m.index+raw.length
+ }
+ el.append(text.slice(pos))
+}
+function readTask(id,orig){
+ const o=makeOccurrence(getTask(id),orig);if(!o)return;
+ const reader=$('reader');
+ $('readTitle').textContent=o.title;
+ $('readMeta').textContent=[getClient(o.client).name,longDate(o.date),isDay(o)?'Весь день':o.time,isDay(o)?'':o.minutes+' мин',o.deadline?'Срок '+longDate(o.deadline):'',o.repeat?'↻ Повтор':''].filter(Boolean).join(' · ');
+ $('readBody').replaceChildren();$('copyStatus').textContent='';$('copyFallback').hidden=true;$('copyFallback').value='';
+ fields.forEach((k,i)=>{
+  if(!o[k])return;
+  const h=document.createElement('h3'),a=document.createElement('article');
+  h.textContent=['Описание','Заметки','Ссылки'][i];richText(a,o[k]);$('readBody').append(h,a)
+ });
+ $('copyText').onclick=async()=>{
+  const text=[o.title,o.description,o.notes,o.links].filter(Boolean).join('\n\n');
+  try{await navigator.clipboard.writeText(text);$('copyStatus').textContent='Текст скопирован'}catch{
+   $('copyStatus').textContent='Скопируйте выделенный текст';const f=$('copyFallback');f.value=text;f.hidden=false;f.focus();f.select()
+  }
+ };
+ $('readEdit').onclick=()=>{reader.close();editTask(id,orig)};
+ $('readDone').textContent=o.done?'Вернуть в работу':'Выполнено';
+ $('readDone').onclick=()=>{reader.close();toggleDone(id,orig)};
+ reader.showModal();reader.scrollTop=0
+}
+
+'use strict';
+const $=id=>document.getElementById(id),KEY='life-os-work-demo-v1',MIN='1900-01-01',MAX='2100-12-31',DAYMS=86400000;
+const colors=['#910029','#286a89','#7a54a3','#267d68','#b56b22','#52617b','#c24b78'];
+const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let today=fmt(new Date());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const stamp=s=>Date.parse(s+'T00:00:00Z'),iso=n=>new Date(n).toISOString().slice(0,10),add=(s,n)=>iso(stamp(s)+n*DAYMS),diff=(a,b)=>Math.round((stamp(a)-stamp(b))/DAYMS);
+const weekday=s=>(new Date(stamp(s)).getUTCDay()+6)%7,weekStart=s=>add(s,-weekday(s)),monthStart=s=>s.slice(0,7)+'-01';
+const addMonth=(s,n)=>{let d=new Date(stamp(monthStart(s)));d.setUTCMonth(d.getUTCMonth()+n);return iso(d.getTime())};
+const monthEnd=s=>add(addMonth(s,1),-1);
+const monthName=s=>new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+const shortDate=s=>new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const longDate=s=>new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const minutesLabel=m=>Math.floor(m/60)+' ч '+m%60+' м';
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&s>=MIN&&s<=MAX&&Number.isFinite(stamp(s))&&iso(stamp(s))===s;
+const validTime=s=>typeof s==='string'&&(s===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(s));
+const validId=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(s);
+const int=(n,min,max,base)=>Number.isInteger(+n)&&+n>=min&&+n<=max?+n:base;
+const clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function demoState(){
+ let clients=['Клиент A','Клиент B','Клиент C','Клиент D','Клиент E','Клиент F','Личное / работа'].map((name,i)=>({id:'c'+i,name,color:colors[i],visible:true}));
+ let sampleDate=add(today,-weekday(today)),data=[
+ ['Подготовить материалы',0,'09:00',45,0, null],['Согласовать макет',1,'10:00',30,0,null],['Отправить отчёт',2,'11:00',45,0,null],
+ ['Созвон по проекту',3,'12:00',30,0,{unit:'week',interval:1,days:[weekday(today)],end:'never',count:10,until:''}],
+ ['Проверить правки',4,'14:00',60,0,null],['Выставить счёт',5,'15:30',20,0,null],
+ ['Планирование недели',6,'16:00',20,0,null],['Передать финальные файлы',0,'10:00',60,1,null],
+ ['Подготовить предложение',2,'11:00',45,3,null],['Проверить входящие',1,'09:30',15,0,{unit:'week',interval:1,days:[0,1,2,3,4],end:'never',count:10,until:''}],
+ ['Промежуточный отчёт',2,'14:00',30,4,{unit:'week',interval:2,days:[weekday(add(today,4))],end:'count',count:6,until:''}]
+ ];
+ return {version:3,demo:true,clients,tasks:data.map((a,i)=>({id:'t'+i,title:a[0],client:'c'+a[1],time:a[2],minutes:a[3],date:add(today,a[4]),deadline:i<3?add(today,a[4]+1):'',done:i===0,moves:0,repeat:a[5],exceptions:{}}))};
+}
+function normalizeRepeat(raw,date){
+ if(!raw||typeof raw!=='object'||!['day','week','month','year'].includes(raw.unit))return null;
+ let days=Array.isArray(raw.days)?[...new Set(raw.days.filter(x=>Number.isInteger(x)&&x>=0&&x<=6))].sort((a,b)=>a-b):[];
+ if(raw.unit==='week'&&!days.length)days=[weekday(date)];
+ let end=['never','until','count'].includes(raw.end)?raw.end:'never';
+ let until=validDate(raw.until)&&raw.until>=date?raw.until:'';
+ if(end==='until'&&!until)throw Error('Некорректная дата окончания повторов');
+ return {unit:raw.unit,interval:int(raw.interval,1,365,1),days:raw.unit==='week'?days:[],end,until:end==='until'?until:'',count:end==='count'?int(raw.count,1,9999,10):10};
+}
+function normalizeState(raw){
+ if(!raw||!Array.isArray(raw.clients)||!raw.clients.length||!Array.isArray(raw.tasks))throw Error('Неверная копия');
+ let ids=new Set(),clients=raw.clients.map(c=>{
+  if(!c||!validId(c.id)||ids.has(c.id)||!clean(c.name,80)||!/^#[0-9a-f]{6}$/i.test(c.color||''))throw Error('Некорректный календарь');
+  ids.add(c.id);return {id:c.id,name:clean(c.name,80),color:c.color,visible:c.visible!==false};
+ });
+ let taskIds=new Set(),tasks=raw.tasks.map(t=>{
+  if(!t||!validId(t.id)||taskIds.has(t.id)||!ids.has(t.client)||!clean(t.title,160)||!validDate(t.date)||!validTime(t.time??'')||(t.deadline&&!validDate(t.deadline)))throw Error('Некорректная задача');
+  taskIds.add(t.id);let repeat=normalizeRepeat(t.repeat,t.date),exceptions={};
+  if(repeat&&t.exceptions&&typeof t.exceptions==='object')for(let [orig,x] of Object.entries(t.exceptions)){
+   if(!validDate(orig)||!x||typeof x!=='object')continue;
+   if(x.deleted===true){exceptions[orig]={deleted:true};continue}
+   let ex=detailsOf(x,true);if(own(x,'title')&&clean(x.title,160))ex.title=clean(x.title,160);if(ids.has(x.client))ex.client=x.client;
+   if(validDate(x.date))ex.date=x.date;if(validTime(x.time))ex.time=x.time;if(own(x,'minutes'))ex.minutes=int(x.minutes,0,1440,30);
+   if(x.deadline===''||validDate(x.deadline))ex.deadline=x.deadline;if(typeof x.done==='boolean')ex.done=x.done;if(own(x,'moves'))ex.moves=int(x.moves,0,999999,0);
+   if(Object.keys(ex).length)exceptions[orig]=ex;
+  }
+  return {...detailsOf(t),icsId:typeof t.icsId==="string"?t.icsId:undefined,id:t.id,title:clean(t.title,160),client:t.client,date:t.date,time:t.time||'',minutes:int(t.minutes,0,1440,30),deadline:t.deadline||'',done:!!t.done,moves:int(t.moves,0,999999,0),repeat,exceptions};
+ });
+ return {version:3,displayName:clean(raw.displayName,48),compact:raw.compact===true,demo:raw.demo===true,clients,tasks};
+}
+// Generate repeat dates from the original start; invalid monthly/yearly dates are skipped.
+function originalDates(t,to){
+ if(!t.repeat)return t.date<=to?[t.date]:[];
+ let r=t.repeat,limit=r.end==='until'&&r.until<to?r.until:to;if(limit<t.date)return [];
+ let result=[],count=0,stop=false;
+ function emit(s){if(!validDate(s)||s<t.date||s>limit)return;if(r.end==='count'&&count>=r.count){stop=true;return}count++;result.push(s);if(r.end==='count'&&count>=r.count)stop=true}
+ if(r.unit==='day'){
+  for(let d=t.date;d<=limit&&!stop;d=add(d,r.interval))emit(d);
+ }else if(r.unit==='week'){
+  for(let w=weekStart(t.date);w<=limit&&!stop;w=add(w,r.interval*7))for(let day of r.days){if(stop)break;emit(add(w,day))}
+ }else{
+  let step=r.unit==='year'?r.interval*12:r.interval,anchor=t.date.slice(-2);
+  for(let m=monthStart(t.date);m<=limit&&!stop;m=addMonth(m,step)){let d=m.slice(0,8)+anchor;if(validDate(d))emit(d)}
+ }
+ return result;
+}
+function makeOccurrence(t,original){
+ let ex=t.repeat?t.exceptions[original]:null;if(ex?.deleted)return null;
+ let d=t.repeat?original:t.date,baseDeadline=t.deadline?add(d,diff(t.deadline,t.date)):'';
+ if(baseDeadline&&!validDate(baseDeadline))baseDeadline='';
+ return {...detailsOf(t),id:t.id,original,repeat:!!t.repeat,title:t.title,client:t.client,date:d,time:t.time,minutes:t.minutes,deadline:baseDeadline,done:t.repeat?false:t.done,moves:t.repeat?0:t.moves,...(ex||{})};
+}
+function occurrencesBetween(tasks,from,to){
+ let out=[];
+ for(let t of tasks){
+  if(!t.repeat){if(t.date>=from&&t.date<=to)out.push(makeOccurrence(t,t.date));continue}
+  // Include exceptions whose original day is outside the visible range but was moved into it.
+  let furthest=to;
+  for(let [orig,ex] of Object.entries(t.exceptions))if(ex.date&&ex.date>=from&&ex.date<=to&&orig>furthest)furthest=orig;
+  for(let orig of originalDates(t,furthest)){let o=makeOccurrence(t,orig);if(o&&o.date>=from&&o.date<=to)out.push(o)}
+ }
+ return out.sort((a,b)=>(a.date+(a.time||'99:99')).localeCompare(b.date+(b.time||'99:99'))||a.title.localeCompare(b.title,'ru'));
+}
+let state=demoState(),storageOK=true,loadWarning='';
+try{let raw=localStorage.getItem(KEY);if(raw)state=normalizeState(JSON.parse(raw))}catch(e){storageOK=false;loadWarning='Не удалось прочитать старое хранилище. Восстанови свою копию перед изменениями.'}
+let day=today,month=monthStart(today),view='month',editing=null,clientEditing=null,pendingScope=null,toastTimer;
+const getClient=id=>state.clients.find(c=>c.id===id);
+const getTask=id=>state.tasks.find(t=>t.id===id);
+const visible=o=>getClient(o.client)?.visible!==false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;loadWarning=''}catch(e){storageOK=false}updateStorage()}
+function updateStorage(){$('storage').textContent=loadWarning|| (storageOK?'Хранение на этом устройстве. Делай резервные копии регулярно.':'Хранилище недоступно — экспортируй данные.')}
+function update(){save();render()}
+function notify(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3600)}
+function setView(v){view=v;render()}
+function selectDay(d,scroll=false){if(!validDate(d))return;day=d;month=monthStart(day);render();if(scroll)$('agendaPanel').scrollIntoView({block:'start',behavior:'smooth'})}
+function moveDay(n){let d=add(day,n);if(validDate(d))selectDay(d)}
+function pickMonth(m){let d=m+'-01';if(validDate(d)){month=d;day=d;render()}}
+function moveMonth(n){let d=addMonth(month,n);if(validDate(d)){month=d;day=d;render()}}
+function goToday(){day=today;month=monthStart(today);render()}
+function toggleAll(v){state.clients.forEach(c=>c.visible=v);update()}
+function toggleClient(id){let c=getClient(id);if(c){c.visible=!c.visible;update()}}
+function renderFilters(){
+ $('filterCount').textContent=state.clients.filter(c=>c.visible).length+'/'+state.clients.length;
+ $('filters').innerHTML=state.clients.map(c=>'<div class="client-filter"><label><input type="checkbox" '+(c.visible?'checked':'')+' onchange="toggleClient(\''+c.id+'\')"><span class="dot" style="background:'+c.color+'"></span><span>'+esc(c.name)+'</span></label><button class="client-edit" aria-label="Изменить календарь '+esc(c.name)+'" onclick="openClient(\''+c.id+'\')">✎</button></div>').join('');
+}
+function monthDays(m){let start=weekStart(m),last=add(weekStart(monthEnd(m)),6);return Array.from({length:diff(last,start)+1},(_,i)=>add(start,i))}
+function renderMonth(){
+ let days=monthDays(month),events=occurrencesBetween(state.tasks,days[0],days.at(-1)).filter(visible),map=new Map();for(let x of events){if(!map.has(x.date))map.set(x.date,[]);map.get(x.date).push(x)}
+ $('monthTitle').textContent=monthName(month);$('monthPicker').value=month.slice(0,7);
+ $('calendarGrid').innerHTML=weekdays.map(x=>'<div class="week-label">'+x+'</div>').join('')+days.map(d=>{
+  let xs=map.get(d)||[],out=d.slice(0,7)!==month.slice(0,7),show=xs.slice(0,3);
+  return '<div class="daycell '+(out?'out ':'')+(d===day?'selected ':'')+(d===today?'today':'')+'" onclick="selectDay(\''+d+'\', window.innerWidth<=800)" title="'+esc(longDate(d))+'"><div class="daytop"><button class="daynum" aria-label="'+esc(longDate(d))+'">'+Number(d.slice(-2))+'</button><button class="day-add" aria-label="Добавить задачу" onclick="event.stopPropagation();openTask(\''+d+'\')">＋</button></div>'+
+  show.map(o=>'<div class="cal-event '+(o.done?'done':'')+'" style="--accent:'+getClient(o.client).color+';--fg:'+ink(getClient(o.client).color)+'" onclick="event.stopPropagation()"><input class="check" type="checkbox" '+(o.done?'checked':'')+' aria-label="Отметить '+esc(o.title)+'" onchange="toggleDone(\''+o.id+'\',\''+o.original+'\')"><button title="'+esc((isDay(o)?'Весь день':o.time||'Без времени')+' '+o.title)+'" onclick="readTask(\''+o.id+'\',\''+o.original+'\')">'+marks(o)+esc((o.time?o.time+' ':'')+o.title)+'</button></div>').join('')+
+  '<div class="mobile-dots">'+xs.slice(0,3).map(o=>'<i style="--c:'+getClient(o.client).color+';opacity:'+(o.done?'.45':'1')+'"></i>').join('')+'</div>'+
+  (xs.length>3?'<button class="cal-more" onclick="event.stopPropagation();selectDay(\''+d+'\',true)">+'+(xs.length-3)+' ещё</button>':'')+'</div>';
+ }).join('');
+}
+function agendaRows(){
+ if(view==='all'){
+  // All non-repeating tasks plus repeating events in a finite 90-day planning window, including 30 past days.
+  return [...occurrencesBetween(state.tasks.filter(t=>!t.repeat),MIN,MAX),...occurrencesBetween(state.tasks.filter(t=>t.repeat),add(today,-30),add(today,90))].sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+ }
+ return occurrencesBetween(state.tasks,day,day);
+}
+function renderAgenda(){
+ $('agendaTitle').textContent=view==='all'?'Общая карта дел':'Расписание · '+longDate(day);
+ $('agendaSubtitle').textContent=view==='all'?'Разовые задачи и повторы за последние 30 и ближайшие 90 дней.':'Все выбранные календари';
+ $('dayPicker').value=day;
+ let q=$('search').value.toLowerCase(),status=$('status').value,last='';
+ let xs=agendaRows().filter(o=>visible(o)&&(status==='all'||(status==='done')===o.done)&&(([o.title,o.description,o.notes,o.links,getClient(o.client).name].join(' ')).toLowerCase().includes(q)));
+ $('agendaList').innerHTML=xs.map(o=>{
+  let c=getClient(o.client),group=view==='all'&&last!==o.date?'<div class="event-date">'+esc(longDate(o.date))+'</div>':'';last=o.date;
+  return group+'<div class="event-row '+(o.done?'done':'')+'"><input class="check" type="checkbox" '+(o.done?'checked':'')+' aria-label="Отметить '+esc(o.title)+'" onchange="toggleDone(\''+o.id+'\',\''+o.original+'\')"><div class="event-time">'+esc(isDay(o)?'Весь день':o.time||'—')+'</div><span class="dot" style="background:'+c.color+'"></span><button class="event-info" onclick="readTask(\''+o.id+'\',\''+o.original+'\')"><b>'+marks(o)+esc(o.title)+'</b><span class="muted">'+esc(c.name)+(isDay(o)?'':' · '+o.minutes+' мин')+(o.repeat?' · ↻ Повтор':'')+(o.deadline?' · срок '+esc(shortDate(o.deadline)):'')+'</span>'+(o.moves>=3?'<div class="warn">Переносов: '+o.moves+' · пересмотри актуальность</div>':'')+'</button><button class="btn small" onclick="editTask(\''+o.id+'\',\''+o.original+'\')">Изменить</button></div>';
+ }).join('')||'<div class="empty">Нет подходящих задач. Добавь дело или измени фильтры.</div>';
+}
+function renderStats(){
+ let xs=occurrencesBetween(state.tasks,day,day).filter(visible),done=xs.filter(x=>x.done).length,mins=xs.reduce((s,x)=>s+x.minutes,0);
+ $('doneCount').textContent=done+' / '+xs.length;$('focusLabel').textContent=xs.length?'Задач выполнено':'Нет задач на выбранную дату';$('duration').textContent=minutesLabel(mins);$('progressBar').style.width=Math.min(100,mins/480*100)+'%';
+ let upcoming=[...occurrencesBetween(state.tasks.filter(t=>!t.repeat),MIN,MAX),...occurrencesBetween(state.tasks.filter(t=>t.repeat),add(day,-30),add(day,90))].filter(o=>visible(o)&&!o.done&&o.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,3);
+ $('deadlines').innerHTML=upcoming.map(o=>'<div class="due-mini"><span class="dot" style="background:'+getClient(o.client).color+';flex:none;width:8px;height:8px"></span><span title="'+esc(o.title)+'">'+esc(o.title)+'</span><time>'+esc(shortDate(o.deadline))+'</time></div>').join('')||'<p class="muted" style="margin-top:12px">Нет открытых сроков</p>';
+}
+function ink(hex){
+ const v=hex.slice(1).match(/../g).map(s=>parseInt(s,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+ return .2126*v[0]+.7152*v[1]+.0722*v[2]>.179?'#000':'#fff'
+}
+function editName(){
+ $('displayName').value=state.displayName||'';
+ $('profile').showModal();$('displayName').focus()
+}
+$('profileForm').onsubmit=e=>{
+ e.preventDefault();state.displayName=clean($('displayName').value,48);
+ $('profile').close();update()
+}
+function switchWeek(){state.compact=!state.compact;update()}
+function compactWeek(dates,xs){
+ const parent=$('columns'),old=parent.scrollLeft;
+ parent.innerHTML=dates.map((d,i)=>{
+  const items=xs.filter(o=>o.date===d).sort((a,b)=>a.time.localeCompare(b.time));
+  const attr=validDate(d)?'':'disabled';
+  return '<section class="stackDay '+(d===day?'chosen ':'')+(d===today?'now':'')+'"><div class="wkHead"><button '+attr+' onclick="selectDay(\''+d+'\',true)">'+weekdays[i]+' '+Number(d.slice(-2))+'</button><button '+attr+' aria-label="Добавить на '+esc(longDate(d))+'" onclick="openTask(\''+d+'\')">＋</button></div><div class="tally">'+(items.length?items.filter(o=>o.done).length+' из '+items.length:'Свободно')+'</div>'+items.map(weekItem).join('')+'</section>'
+ }).join('');
+ const changed=parent.dataset.start!==dates[0];
+ parent.dataset.start=dates[0];
+ parent.scrollLeft=changed?Math.max(0,weekday(day)-1)*((parent.scrollWidth+5)/7):old
+}
+function yesterdayList(){
+ const y=add(today,-1),pending=occurrencesBetween(state.tasks,y,y).filter(o=>visible(o)&&!o.done);
+ $('leftOver').hidden=!pending.length||!(day===today||day===y||view==='week'&&weekStart(day)===weekStart(today));
+ $('leftCount').textContent='Осталось со вчера · '+pending.length;
+ $('leftItems').innerHTML=pending.map(o=>{
+  const args="'"+o.id+"','"+o.original+"'";
+  return '<div class="unclosed"><button class="leftName" onclick="readTask('+args+')"><b>'+esc(o.title)+'</b><small>'+esc(getClient(o.client).name)+(o.time?' · '+o.time:'')+'</small></button><button class="btn small" onclick="bring('+args+')">На сегодня</button></div>'
+ }).join('')
+}
+function bring(id,orig){
+ const t=getTask(id);if(!t)return;
+ const o=makeOccurrence(t,orig);if(!o||o.done||o.date!==add(today,-1))return;
+ const target=t.repeat?(t.exceptions[orig]??={}):t;
+ Object.assign(target,{date:today,moves:o.moves+1});
+ day=today;month=monthStart(day);update();
+ notify(storageOK?'Перенесено на сегодня. Крайний срок сохранён.':'Не удалось сохранить перенос. Скачайте копию данных.')
+}
+window.addEventListener('focus',()=>{
+ const now=fmt(new Date());if(today===now)return;
+ if(day===today){day=now;month=monthStart(day)}
+ today=now;render()
+})
+
+function weekData(){
+ const start=weekStart(day),end=add(start,6);
+ return {start,end,xs:occurrencesBetween(state.tasks,start,end).filter(visible)}
+}
+function weekItem(o){
+ const c=getClient(o.client),args="'"+o.id+"','"+o.original+"'";
+ return '<div class="wkItem '+(o.done?'finished':'')+'" style="--accent:'+c.color+';--fg:'+ink(c.color)+'" title="'+esc(c.name+' · '+o.title)+'"><input class="check" type="checkbox" aria-label="Отметить '+esc(o.title)+'" '+(o.done?'checked':'')+' onchange="toggleDone('+args+')"><button onclick="readTask('+args+')">'+(o.time?'<strong>'+o.time+'</strong> ':'')+marks(o)+esc(o.title)+'<small>'+esc(c.name)+'</small></button></div>'
+}
+function renderWeek(){
+ const {start,end,xs}=weekData(),dates=weekdays.map((_,i)=>add(start,i));
+ $('weekTitle').textContent=shortDate(start)+(start.slice(0,4)!==end.slice(0,4)?' '+start.slice(0,4):'')+' — '+shortDate(end)+' '+end.slice(0,4);
+ $('weekSave').disabled=!xs.length;
+ $('weekCount').textContent='Выполнено '+xs.filter(o=>o.done).length+' из '+xs.length+' · '+minutesLabel(xs.reduce((n,o)=>n+o.minutes,0));
+ $('density').setAttribute('aria-pressed',String(!!state.compact));
+ $('regular').hidden=!!state.compact;$('columns').hidden=!state.compact;
+ if(state.compact){compactWeek(dates,xs);return}
+ const groups=[...new Set(xs.filter(o=>o.time).map(o=>o.time.slice(0,2)))].sort();
+ const rows=['',...groups];
+ let html='<div class="wkCorner">Часы</div>';
+ dates.forEach((d,i)=>{
+  html+='<div class="wkHead '+(d===day?'chosen':'')+'"><button '+(validDate(d)?'':'disabled')+' onclick="selectDay(\''+d+'\',true)">'+weekdays[i]+' '+Number(d.slice(-2))+'</button><button aria-label="Добавить на '+esc(longDate(d))+'" '+(validDate(d)?'':'disabled')+' onclick="openTask(\''+d+'\')">＋</button></div>'
+ });
+ for(const h of rows){
+  html+='<div class="wkHour">'+(h?h+':00':'Весь день')+'</div>';
+  for(const d of dates){
+   const list=xs.filter(o=>o.date===d&&o.time.slice(0,2)===h);
+   html+='<div class="wkCell '+(d===day?'chosen':'')+'">'+list.map(weekItem).join('')+'</div>'
+  }
+ }
+ $('weekGrid').innerHTML=html;
+ $('weekMobile').innerHTML=dates.map((d,i)=>{
+  const items=xs.filter(o=>o.date===d),full=items.filter(o=>!o.time),timed=items.filter(o=>o.time);
+  if(!validDate(d))return '';
+  return '<div class="wkDay '+(day===d?'chosen':'')+'"><div class="wkHead"><button onclick="selectDay(\''+d+'\',true)">'+weekdays[i]+', '+shortDate(d)+'</button><button aria-label="Добавить на '+esc(longDate(d))+'" onclick="openTask(\''+d+'\')">＋</button></div>'+(full.length?'<small>Весь день</small>'+full.map(weekItem).join(''):'')+timed.map(weekItem).join('')+(!items.length?'<small>Нет задач</small>':'')+'</div>'
+ }).join('')
+}
+function foldLine(line){
+ let out='',len=0;const encoder=new TextEncoder();
+ for(const ch of line){let n=encoder.encode(ch).length;if(len+n>75){out+='\r\n ';len=1}out+=ch;len+=n}
+ return out
+}
+function weekFile(xs,includeTitles){
+ const utc=d=>d.toISOString().slice(0,19).replace(/[-:]/g,'')+'Z',now=utc(new Date());
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LIFE OS//Work 0.5//RU','CALSCALE:GREGORIAN'];
+ for(const o of xs){
+  const summary=includeTitles?o.title.replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,'\\$&'):'Занято';
+  lines.push('BEGIN:VEVENT','UID:'+o.id+'-'+o.original+'@life-os.arizona09ag-arch.github.io','DTSTAMP:'+now,'SUMMARY:'+summary);
+  if(!o.time)lines.push('DTSTART;VALUE=DATE:'+o.date.replaceAll('-',''),'DTEND;VALUE=DATE:'+add(o.date,1).replaceAll('-',''));
+  else{
+   let d=new Date(o.date+'T'+o.time+':00');
+   lines.push('DTSTART:'+utc(d));
+   if(o.minutes)lines.push('DTEND:'+utc(new Date(+d+60000*o.minutes)))
+  }
+  lines.push('END:VEVENT')
+ }
+ lines.push('END:VCALENDAR');return lines.map(foldLine).join('\r\n')+'\r\n'
+}
+function previewWeek(){
+ const {start,end,xs}=weekData();
+ $('shareNames').checked=false;
+ $('weekSummary').textContent=shortDate(start)+' — '+shortDate(end)+' · Событий: '+xs.length+' · '+Intl.DateTimeFormat().resolvedOptions().timeZone;
+ $('weekExport').showModal()
+}
+function saveWeek(){
+ const {start,xs}=weekData();
+ if(xs.length)download('life-os-'+start+'.ics',weekFile(xs,$('shareNames').checked),'text/calendar;charset=utf-8');
+ $('weekExport').close()
+}
+
+function render(){
+ $('profileName').textContent=state.displayName||'WORK';yesterdayList();
+ $('weekPanel').hidden=view!=='week';if(view==='week')renderWeek();
+ for(let [id,v] of [['navMonth','month'],['navWeek','week'],['navDay','day'],['navAll','all']]){$(id).classList.toggle('active',view===v);$(id).setAttribute('aria-current',view===v?'page':'false')}
+ $('monthPanel').hidden=view!=='month';$('dateCaption').textContent=longDate(day);$('demoBanner').hidden=!state.demo;
+ renderFilters();renderStats();if(view==='month')renderMonth();renderAgenda();updateStorage()
+}
+function toggleDone(id,orig){let t=getTask(id);if(!t)return;if(!t.repeat)t.done=!t.done;else{let o=makeOccurrence(t,orig);if(!o)return;t.exceptions[orig]={...(t.exceptions[orig]||{}),done:!o.done}}update()}
+function renderClientOptions(id,selected,all=false){let el=$(id);el.innerHTML=(all?'<option value="">Все календари</option>':'')+state.clients.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');el.value=selected??(all?'':state.clients[0].id)}
+function openClient(id=null){let c=getClient(id);clientEditing=c?.id||null;$('clientHeading').textContent=c?'Изменить календарь':'Новый календарь';$('clientName').value=c?.name||'';$('clientColor').value=c?.color||colors[state.clients.length%colors.length];$('clientDelete').hidden=!c;$('clientDialog').showModal();$('clientName').focus()}
+$('clientForm').onsubmit=e=>{e.preventDefault();let name=clean($('clientName').value,80),color=$('clientColor').value;if(!name)return;let c=getClient(clientEditing);if(c)Object.assign(c,{name,color});else state.clients.push({id:uid(),name,color,visible:true});$('clientDialog').close();update();notify('Календарь сохранён')};
+function deleteClient(){if(state.clients.length<=1){notify('Оставь хотя бы один календарь');return}if(state.tasks.some(t=>t.client===clientEditing||Object.values(t.exceptions).some(x=>x.client===clientEditing))){alert('В календаре есть задачи. Перенеси или удали их перед удалением календаря.');return}if(confirm('Удалить пустой календарь?')){state.clients=state.clients.filter(c=>c.id!==clientEditing);$('clientDialog').close();update()}}
+function clearDemo(){if(confirm('Удалить демонстрационные задачи и очистить планер?')){state.tasks=[];state.clients=[{id:uid(),name:'Мой календарь',color:'#910029',visible:true}];state.demo=false;update();notify('Чистое рабочее пространство готово')}}
+function keepDemo(){state.demo=false;update()}
+function readWeekdays(){return weekdays.map((_,i)=>i).filter(i=>$('wd'+i).checked)}
+function paintWeekdays(days){$('weekdays').innerHTML=weekdays.map((d,i)=>'<label><input type="checkbox" id="wd'+i+'" '+(days.includes(i)?'checked':'')+'>'+d+'</label>').join('')}
+function repeatChanged(){
+ let p=$('repeatPreset').value,date=$('taskDate').value||day;
+ if(p!=='custom'&&p!=='none'){$('repeatInterval').value='1';$('repeatUnit').value=({daily:'day',weekly:'week',monthly:'month',yearly:'year',weekdays:'week'})[p];paintWeekdays(p==='weekdays'?[0,1,2,3,4]:[weekday(date)])}
+ refreshRepeatHint()
+}
+function refreshRepeatHint(){
+ let p=$('repeatPreset').value,u=$('repeatUnit').value,end=$('repeatEnd').value;
+ $('repeatPanel').hidden=p==='none';$('repeatIntervalRow').hidden=p!=='custom';$('weekdaysRow').hidden=!(p==='custom'&&u==='week');$('untilRow').hidden=end!=='until';$('countRow').hidden=end!=='count';
+ $('repeatHint').textContent=p==='none'?'':u==='month'||u==='year'?'Повторы по числу исходной даты; если такой даты нет, месяц или год пропускается.':u==='week'?'Повторы начинаются с первого выбранного дня не раньше даты начала.':'Каждое событие отмечается отдельно.';
+}
+function setRepeatForm(r,date){
+ paintWeekdays(r?.days?.length?r.days:[weekday(date)]);
+ if(!r){$('repeatPreset').value='none';$('repeatInterval').value=1;$('repeatUnit').value='day';$('repeatEnd').value='never';$('repeatUntil').value='';$('repeatCount').value=10}
+ else{let preset=r.interval===1?(r.unit==='day'?'daily':r.unit==='month'?'monthly':r.unit==='year'?'yearly':r.days.join(',')==='0,1,2,3,4'?'weekdays':r.days.length===1&&r.days[0]===weekday(date)?'weekly':'custom'):'custom';$('repeatPreset').value=preset;$('repeatInterval').value=r.interval;$('repeatUnit').value=r.unit;$('repeatEnd').value=r.end;$('repeatUntil').value=r.until||'';$('repeatCount').value=r.count||10}
+ refreshRepeatHint()
+}
+function getRepeatForm(date){
+ let p=$('repeatPreset').value;if(p==='none')return null;
+ let unit=p==='custom'?$('repeatUnit').value:({daily:'day',weekly:'week',monthly:'month',yearly:'year',weekdays:'week'})[p],interval=p==='custom'?Number($('repeatInterval').value):1,days=p==='weekdays'?[0,1,2,3,4]:p==='weekly'?[weekday(date)]:unit==='week'?readWeekdays():[];
+ if(!Number.isInteger(interval)||interval<1||interval>365)throw Error('Интервал должен быть от 1 до 365.');
+ if(unit==='week'&&!days.length)throw Error('Выбери хотя бы один день недели.');
+ let end=$('repeatEnd').value,until=$('repeatUntil').value,count=Number($('repeatCount').value);
+ if(end==='until'&&(!validDate(until)||until<date))throw Error('Дата окончания не может быть раньше начала.');
+ if(end==='count'&&(!Number.isInteger(count)||count<1||count>9999))throw Error('Количество повторов от 1 до 9999.');
+ return normalizeRepeat({unit,interval,days,end,until,count},date)
+}
+function isDay(o){return !o.time&&o.minutes===0}
+function syncTime(){
+ const on=$('allDay').checked;
+ $('timeRow').hidden=on;
+ $('taskTime').disabled=$('taskMinutes').disabled=on;
+ $('taskTime').required=!on&&!$('taskTime').dataset.legacy;
+}
+function openTask(date=day){editing=null;showTaskForm({title:'',client:state.clients.find(c=>c.visible)?.id||state.clients[0].id,date:validDate(date)?date:day,time:'',minutes:0,deadline:'',repeat:null},null)}
+function editTask(id,orig){let t=getTask(id);if(!t)return;if(t.repeat){pendingScope={id,orig};$('scopeDialog').showModal()}else{editing={id,orig,scope:'single'};showTaskForm(t,editing)}}
+function chooseScope(scope){let t=getTask(pendingScope?.id);if(!t)return;let orig=pendingScope.orig;editing={id:t.id,orig,scope};$('scopeDialog').close();showTaskForm(scope==='series'?t:makeOccurrence(t,orig),editing)}
+function showTaskForm(t,mode){
+ if(!t)return;
+ $('taskHeading').textContent=mode?'Редактировать задачу':'Новая задача';$('scopeNote').hidden=!mode||mode.scope==='single';$('scopeNote').textContent=mode?.scope==='one'?'Изменится только это событие. Остальные повторы сохранятся.':'Изменения применятся ко всей серии.';
+ $('taskTitle').value=t.title;for(const k of fields)$(k).value=t[k]||'';$('extras').open=!!(t.notes||t.links);renderClientOptions('taskClient',t.client);$('taskDate').value=t.date;$('allDay').checked=isDay(t);$('taskTime').dataset.legacy=!t.time&&t.minutes?'yes':'';
+ $('taskTime').value=isDay(t)?'09:00':t.time;$('taskMinutes').value=isDay(t)?30:t.minutes;syncTime();$('taskDeadline').value=t.deadline||'';
+ $('repeatControl').hidden=mode?.scope==='one';setRepeatForm(mode?.scope==='one'?null:t.repeat,t.date);$('taskDelete').hidden=!mode;$('taskFeedback').textContent='';$('taskDialog').showModal();$('taskTitle').focus()
+}
+$('taskForm').onsubmit=e=>{
+ e.preventDefault();$('taskFeedback').textContent='';
+ try{
+  let title=clean($('taskTitle').value,160),client=$('taskClient').value,date=$('taskDate').value,time=$('allDay').checked?'':$('taskTime').value,minutes=$('allDay').checked?0:Number($('taskMinutes').value),deadline=$('taskDeadline').value;
+  if(!title||!getClient(client)||!validDate(date)||!validTime(time)||!Number.isInteger(minutes)||minutes<0||minutes>1440||(deadline&&!validDate(deadline)))throw Error('Проверь поля задачи.');
+  let patch={...Object.fromEntries(fields.map(k=>[k,$(k).value.trim()])),title,client,date,time,minutes,deadline},t=editing?getTask(editing.id):null;
+  if(editing?.scope==='one'){
+   let old=makeOccurrence(t,editing.orig),ex={...(t.exceptions[editing.orig]||{})};
+   for(let [k,v] of Object.entries(patch)){if(v!==old[k]){if(fields.includes(k)&&v===t[k])delete ex[k];else ex[k]=v}}
+   if(time!==old.time||minutes!==old.minutes){
+    if(time===t.time&&minutes===t.minutes){delete ex.time;delete ex.minutes}
+    else Object.assign(ex,{time,minutes})
+   }
+   if(date!==old.date)ex.moves=(old.moves||0)+1;
+   t.exceptions[editing.orig]=ex;
+  }else{
+   let repeat=getRepeatForm(date);
+   if(t){
+    // A changed start or repeat rule resets old exceptions because original dates can no longer be mapped.
+    let ruleChanged=t.date!==date||JSON.stringify(t.repeat)!==JSON.stringify(repeat);
+    if(ruleChanged&&t.repeat&&Object.keys(t.exceptions).length&&!confirm('Изменится структура серии. Отметки и индивидуальные изменения прежних повторов будут сброшены. Продолжить?'))return;
+    if(!ruleChanged&&t.repeat){
+     if(time!==t.time||minutes!==t.minutes){
+      for(const x of Object.values(t.exceptions))if(own(x,'time')||own(x,'minutes')){
+       x.time??=t.time;x.minutes??=t.minutes;
+      }
+     }
+     const changed=fields.filter(k=>patch[k]!==t[k]);
+     const overrides=Object.values(t.exceptions).filter(x=>changed.some(k=>own(x,k)));
+     if(overrides.length&&confirm('Заменить индивидуальные версии изменённых текстовых полей во всей серии? Отмена сохранит индивидуальные тексты.'))for(const x of overrides)for(const k of changed)delete x[k];
+    }
+    if(ruleChanged)t.exceptions={};if(t.date!==date)t.moves=(t.moves||0)+1;Object.assign(t,patch,{repeat,done:repeat?false:t.done});
+   }else state.tasks.push({id:uid(),...patch,repeat,done:false,moves:0,exceptions:{}});
+  }
+  getClient(client).visible=true;$('taskDialog').close();day=date;month=monthStart(date);update();notify(storageOK?'Задача сохранена':'Не хватило места для сохранения. Скачайте копию данных.')
+ }catch(err){$('taskFeedback').textContent=err.message||'Не удалось сохранить задачу.'}
+};
+function deleteTask(){let t=getTask(editing?.id);if(!t)return;if(!confirm(editing.scope==='one'?'Удалить только это событие?':'Удалить '+(t.repeat?'всю серию повторов?':'задачу?')))return;if(editing.scope==='one')t.exceptions[editing.orig]={deleted:true};else state.tasks=state.tasks.filter(x=>x.id!==t.id);$('taskDialog').close();update();notify('Удалено')}
+function download(name,data,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function backup(){download('life-os-work-'+today+'.json',JSON.stringify(state,null,2),'application/json');notify('Резервная копия сформирована')}
+async function restoreFile(input){let f=input.files?.[0];if(!f)return;try{let x=normalizeState(JSON.parse(await f.text()));if(confirm('Заменить текущие данные резервной копией?')){state=x;update();notify('Данные восстановлены')}}catch(e){alert('Не удалось прочитать резервную копию. '+(e.message||''))}finally{input.value=''}}
+function reportData(){let m=$('reportMonth').value+'-01',id=$('reportClient').value;if(!validDate(m))m=month;let xs=occurrencesBetween(state.tasks,m,monthEnd(m)).filter(o=>!id||o.client===id),name=id?getClient(id)?.name||'Календарь':'Все календари';return {m,id,xs,name}}
+function openReport(){renderClientOptions('reportClient','',true);$('reportMonth').value=month.slice(0,7);renderReport();$('reportDialog').showModal()}
+function reportTable(xs){return '<table><thead><tr><th>Дата / время</th><th>Задача</th><th>Календарь</th><th>План</th><th>Статус</th></tr></thead><tbody>'+xs.map(o=>'<tr><td>'+esc(shortDate(o.date))+' '+esc(isDay(o)?'Весь день':o.time||'')+'</td><td>'+esc(o.title)+'</td><td>'+esc(getClient(o.client).name)+'</td><td>'+(isDay(o)?'—':o.minutes+' мин')+'</td><td>'+(o.done?'Готово':'В плане')+'</td></tr>').join('')+'</tbody></table>'}
+function renderReport(){let {xs}=reportData(),done=xs.filter(o=>o.done).length;$('reportStats').textContent=xs.length+' задач · '+done+' выполнено · '+minutesLabel(xs.reduce((n,x)=>n+x.minutes,0));$('reportPreview').innerHTML=xs.length?reportTable(xs):'<div class="empty">В выбранном месяце нет задач.</div>'}
+function csvCell(v){let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function exportCSV(){let {m,xs}=reportData(),rows=[['Дата','Время','Задача','Календарь','Минуты','Крайний срок','Статус'],...xs.map(o=>[o.date,isDay(o)?'Весь день':o.time,o.title,getClient(o.client).name,isDay(o)?'':o.minutes,o.deadline,o.done?'Готово':'В плане'])];download('life-os-work-report-'+m.slice(0,7)+'.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8');notify('Отчёт сформирован')}
+function printReport(){
+ let {m,xs,name}=reportData(),days=monthDays(m),map=new Map();for(let o of xs){if(!map.has(o.date))map.set(o.date,[]);map.get(o.date).push(o)}
+ let rows=[];for(let i=0;i<days.length;i+=7)rows.push('<tr>'+days.slice(i,i+7).map(d=>'<td class="pcell '+(d.slice(0,7)!==m.slice(0,7)?'out':'')+'"><b>'+Number(d.slice(-2))+'</b>'+((map.get(d)||[]).map(o=>'<div class="print-entry '+(o.done?'done':'')+'" style="--c:'+getClient(o.client).color+'">'+(o.done?'✓ ':'' )+esc((o.time?o.time+' ':'')+o.title)+'</div>').join(''))+'</td>').join('')+'</tr>');
+ $('printSheet').innerHTML='<h1>LIFE OS Work — '+esc(name)+'</h1><p>'+esc(monthName(m))+' · '+xs.length+' задач · '+minutesLabel(xs.reduce((n,x)=>n+x.minutes,0))+'</p><table><thead><tr>'+weekdays.map(w=>'<th>'+w+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table><div class="print-list"><h2>Список задач</h2>'+reportTable(xs)+'</div>';
+ // Close the dialog before printing to avoid modal overlays in mobile browsers.
+ $('reportDialog').close();window.print()
+}
+function icsCheck(ok){if(!ok)throw Error('Неподдерживаемое событие')}
+function icsDate([s,z]){
+ const m=/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)00(Z)?)?$/.exec(s);
+ icsCheck(m);
+ let date=m[1]+'-'+m[2]+'-'+m[3],time=m[4]?m[4]+':'+m[5]:'';
+ icsCheck(validDate(date)&&validTime(time));
+ if(!time)return {date,time};
+ const wall=date+'T'+time+':00';
+ let ms=Date.parse(wall+(m[6]||z?'Z':''));
+ if(z&&!m[6]){
+  const f=new Intl.DateTimeFormat('sv-SE',{timeZone:z,dateStyle:'short',timeStyle:'medium',hourCycle:'h23'});
+  const read=()=>f.format(ms).replace(' ','T');
+  for(let i=0;i<2;i++)ms+=Date.parse(wall+'Z')-Date.parse(read()+'Z');
+  icsCheck(read()===wall);
+ }
+ const d=new Date(ms);
+ icsCheck(validDate(fmt(d)));
+ return {date:fmt(d),time:d.toTimeString().slice(0,5),ms}
+}
+function parseIcs(text){
+ const lines=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').trim().split('\n');
+ if(lines[0]!=='BEGIN:VCALENDAR'||lines.at(-1)!=='END:VCALENDAR'||lines.includes('METHOD:CANCEL'))throw Error('Выбери распакованный календарь .ics');
+ let events=[],e,depth=0;
+ for(const line of lines){
+  if(line==='BEGIN:VEVENT'){e=Object.create(null);depth=0;continue}
+  if(!e)continue;
+  if(line==='END:VEVENT'){events.push(e);e=null;continue}
+  if(line.startsWith('BEGIN:'))depth++;
+  if(line.startsWith('END:')){depth--;continue}
+  const i=line.indexOf(':');if(depth||i<1)continue;
+  const h=line.slice(0,i),k=h.split(';')[0].toUpperCase();
+  (e[k]??=[]).push([line.slice(i+1),h.match(/;TZID="?([^";]+)/i)?.[1]])
+ }
+ if(e||events.length>5000)throw Error('Файл неполный или содержит больше 5000 событий');
+ const modified=new Set(events.filter(x=>x['RECURRENCE-ID']).map(x=>x.UID?.[0][0]));
+ const rows=[],unescapeText=s=>s.replace(/\\([nN,;\\])/g,(_,v)=>/[nN]/.test(v)?'\n':v);
+ for(const x of events)try{
+  const val=k=>x[k]?.[0][0]||'',icsId=val('UID');
+  icsCheck(icsId&&icsId.length<=512&&!modified.has(icsId)&&val('STATUS')!=='CANCELLED'&&!x.RDATE&&!x.EXRULE&&!x.DURATION);
+  const a=icsDate(x.DTSTART[0]),{date,time}=a;
+  let minutes=time?30:0,repeat=null,exceptions={};
+  if(x.DTEND){
+   const b=icsDate(x.DTEND[0]);
+   if(time){minutes=(b.ms-a.ms)/60000;icsCheck(b.date===date&&minutes>=0&&minutes<=1440)}
+   else icsCheck(!b.time&&b.date===add(date,1))
+  }
+  if(x.RRULE){
+   const r=Object.fromEntries(val('RRULE').split(';').map(v=>v.split('=')));
+   const unit=({DAILY:'day',WEEKLY:'week',MONTHLY:'month',YEARLY:'year'})[r.FREQ],interval=Number(r.INTERVAL||1),count=Number(r.COUNT||1);
+   icsCheck(x.RRULE.length===1&&Object.keys(r).every(k=>['FREQ','INTERVAL','COUNT','UNTIL','BYDAY','WKST'].includes(k))&&(!r.WKST||r.WKST==='MO')&&!(r.COUNT&&r.UNTIL)&&Number.isInteger(interval)&&interval>=1&&interval<=365&&Number.isInteger(count)&&count>=1&&count<=9999);
+   if(time)icsCheck(x.DTSTART[0][0].slice(0,8)===date.replaceAll('-',''));
+   const days=r.BYDAY?r.BYDAY.split(',').map(d=>['MO','TU','WE','TH','FR','SA','SU'].indexOf(d)):[];
+   icsCheck(!days.length||unit==='week'&&!days.includes(-1)&&days.includes(weekday(date)));
+   icsCheck(!(unit==='month'&&+date.slice(-2)>28)&&!(unit==='year'&&date.endsWith('-02-29')));
+   let until='';
+   if(r.UNTIL){const u=icsDate([r.UNTIL.replace(/(T\d{4})\d\d(Z?)$/,'$100$2'),x.DTSTART[0][1]]);until=u.time&&u.time<time?add(u.date,-1):u.date}
+   repeat=normalizeRepeat({unit,interval,count,days,until,end:r.COUNT?'count':until?'until':'never'},date);
+   icsCheck(repeat);
+   for(const [list,z] of x.EXDATE||[])for(const v of list.split(','))exceptions[icsDate([v,z||x.DTSTART[0][1]]).date]={deleted:true}
+  }
+  const title=clean(unescapeText(val('SUMMARY')),160);
+  icsCheck(title);
+  rows.push({icsId,title,date,time,minutes,repeat,exceptions,description:unescapeText(val('DESCRIPTION')),notes:'',links:'',done:false,deadline:'',moves:0})
+ }catch{}
+ return {rows,skipped:events.length-rows.length}
+}
+function newIcs(rows,client){
+ const ids=new Set(),keys=new Set(),out=[];
+ function seen(t){
+  const k=JSON.stringify([t.date,t.time,t.title]),dup=ids.has(t.icsId)||keys.has(k);
+  ids.add(t.icsId);keys.add(k);return dup
+ }
+ state.tasks.filter(t=>t.client===client).forEach(seen);
+ for(const t of rows)if(!seen(t))out.push(t);
+ return out
+}
+let calendarFile=null,available=[],readNo=0;
+function openIcs(){
+ readNo++;calendarFile=null;
+ renderClientOptions('icsClient',state.clients[0].id);
+ $('icsFile').value='';$('icsDesc').checked=false;showIcs();$('icsDlg').showModal()
+}
+async function readIcs(file){
+ const n=++readNo;calendarFile=null;showIcs();
+ if(!file)return;
+ try{
+  if(file.size>5000000)throw Error('Максимальный размер файла 5 МБ');
+  const data=await file.text();if(n!==readNo)return;
+  calendarFile=parseIcs(data);showIcs()
+ }catch(err){$('icsInfo').textContent=err.message}
+}
+function showIcs(){
+ available=[];$('icsList').replaceChildren();$('icsInfo').textContent='';$('icsAll').checked=false;
+ $('icsGo').disabled=true;
+ if(!calendarFile)return;
+ const {rows,skipped}=calendarFile;
+ available=newIcs(rows,$('icsClient').value);
+ $('icsInfo').textContent='Новых — '+available.length+' · Совпадений — '+(rows.length-available.length)+' · Пропущено — '+skipped;
+ $('icsList').innerHTML=available.map(t=>'<label style="display:flex;gap:10px;padding:8px;border-bottom:1px solid #ddd;overflow-wrap:anywhere"><input style="width:auto" type="checkbox"><span>'+esc(t.title)+'<br><small>'+t.date+' · '+(t.time||'Весь день')+(t.repeat?' · ↻ вся серия':'')+'</small></span></label>').join('');
+ $('icsGo').disabled=!available.length
+}
+function importIcs(){
+ const client=$('icsClient').value,items=available.filter((t,i)=>$('icsList').children[i].firstElementChild.checked);
+ if(!items.length)return $('icsInfo').textContent='Отметь события для переноса';
+ try{
+  const old=localStorage.getItem(KEY);
+  if(old&&JSON.stringify(normalizeState(JSON.parse(old)))!==JSON.stringify(normalizeState(state)))return $('icsInfo').textContent='Данные изменились. Обнови страницу и повтори импорт.';
+  const tasks=newIcs(items,client).map(t=>({...t,id:uid(),client,description:$('icsDesc').checked?t.description:''}));
+  const next={...state,demo:false,tasks:state.tasks.concat(tasks)};
+  normalizeState(next);
+  localStorage.setItem(KEY,JSON.stringify(next));state=next
+ }catch{return $('icsInfo').textContent='Не удалось сохранить. Проверь свободное место и доступ к хранилищу.'}
+ $('icsDlg').close();render();notify('Добавлено событий и серий — '+items.length)
+}
+let installPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!installPrompt)return;await installPrompt.prompt();installPrompt=null;$('install').hidden=true};
+window.addEventListener('appinstalled',()=>{installPrompt=null;$('install').hidden=true});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+if(window.innerWidth<=800)$('filterDetails').open=false;
+render();
+</script></body></html>
