@@ -48,8 +48,8 @@ test('leap year date validation',async({page})=>{expect(await page.evaluate(()=>
 test('ICS cancelled event excluded',async({page})=>{expect(await page.evaluate(()=>parseIcs(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-cancel','DTSTART;VALUE=DATE:20261229','SUMMARY:QA','STATUS:CANCELLED','END:VEVENT','END:VCALENDAR'].join('\r\n')).rows.length)).toBe(0)});
 test('task text is escaped',async({page})=>{expect(await page.evaluate(()=>esc('<img src=x onerror=alert(1)>').includes('<img'))).toBe(false)});
 
-test('calendar deletion protects populated calendars',async({page})=>{
- const result=await page.evaluate(()=>{const c=state.clients[0];state.clients.push({id:'qa-empty',name:'QA',color:'#123456',visible:true});state.tasks.push({id:'qa-protect',client:c.id,title:'QA',date:'2026-12-29',exceptions:{}});clientEditing=c.id;const old=window.alert;window.alert=()=>{};try{deleteClient();return state.clients.some(x=>x.id===c.id)&&state.tasks.some(x=>x.id==='qa-protect')}finally{window.alert=old}});expect(result).toBe(true);
+test('calendar deletion cancellation protects populated calendars',async({page})=>{
+ const result=await page.evaluate(()=>{const c=state.clients[0];state.clients.push({id:'qa-empty',name:'QA',color:'#123456',visible:true});state.tasks.push({id:'qa-protect',client:c.id,title:'QA',date:'2026-12-29',exceptions:{}});clientEditing=c.id;const old=window.confirm;window.confirm=()=>false;try{deleteClient();return state.clients.some(x=>x.id===c.id)&&state.tasks.some(x=>x.id==='qa-protect')}finally{window.confirm=old}});expect(result).toBe(true);
 });
 test('bulk reset cancellation preserves all data',async({page})=>{
  expect(await page.evaluate(()=>{const before=JSON.stringify(state);const old=window.confirm;window.confirm=()=>false;try{clearDemo();return JSON.stringify(state)===before}finally{window.confirm=old}})).toBe(true);
@@ -198,4 +198,59 @@ test('deleting a calendar also deletes its tasks',async({page})=>{
   return {client:state.clients.some(x=>x.id===c.id),task:state.tasks.some(x=>x.id==='qa-task')};
  });
  expect(result).toEqual({client:false,task:false});
+});
+
+test('future completed task stays visible and gray; custom color returns on reopening; notes and links persist',async({page})=>{
+ await page.evaluate(()=>{state.tasks=[];openTask(add(today,2))});
+ await page.locator('#taskTitle').fill('QA future');
+ await page.locator('#description').fill('QA description');
+ await page.locator('#notes').fill('QA notes');
+ await page.locator('#links').fill('https://example.com/brief');
+ await page.locator('#customColor').check();
+ await page.locator('#taskColor').fill('#22aa55');
+ await expect(page.locator('#allDay')).toBeChecked();
+ await page.locator('#taskForm button[type=submit]').click();
+ await page.evaluate(()=>{setView('week');if(!state.compact)switchWeek()});
+ const item=page.locator('#columns .wkItem').filter({hasText:'QA future'});
+ await expect(item).toHaveCSS('background-color','rgb(34, 170, 85)');
+ await item.getByRole('checkbox').check();
+ await expect(item).toHaveCSS('background-color','rgb(225, 228, 233)');
+ await page.reload();
+ await page.evaluate(()=>{selectDay(add(today,2));setView('week');if(!state.compact)switchWeek()});
+ await expect(item.getByRole('checkbox')).toBeChecked();
+ await expect(item).toHaveCSS('background-color','rgb(225, 228, 233)');
+ await item.getByRole('button').click();
+ await expect(page.locator('#readTitle')).toHaveText('QA future');
+ await expect(page.locator('#readBody')).toContainText('QA description');
+ await expect(page.locator('#readBody')).toContainText('QA notes');
+ await expect(page.locator('#readBody a')).toHaveAttribute('href','https://example.com/brief');
+ await page.locator('#readDone').click();
+ await expect(item).toHaveCSS('background-color','rgb(34, 170, 85)');
+});
+test('calendar deletion preserves occurrences assigned to other calendars and snapshot',async({page})=>{
+ const result=await page.evaluate(()=>{
+ const a=state.clients[0],b=state.clients[1];
+ const t={id:'a',title:'A',client:a.id,date:today,time:'',minutes:0,deadline:'',done:false,moves:0,repeat:{unit:'day',interval:1,end:'count',count:3,days:[]},exceptions:{[add(today,1)]:{client:b.id,done:true}}};
+ const u={...t,id:'b',title:'B',client:b.id,exceptions:{[add(today,1)]:{client:a.id}}};
+ state.tasks=[t,u];update();const old=backup,c=window.confirm;backup=()=>{};window.confirm=()=>true;
+ try{openClient(a.id);deleteClient();return {a:!!getClient(a.id),b:!!getClient(b.id),events:occurrencesBetween(state.tasks,today,add(today,2)).map(o=>[o.title,o.done]),snapshot:!!localStorage.getItem(KEY+'-before-reset')}}finally{backup=old;window.confirm=c}
+ });
+ expect(result).toEqual({a:false,b:true,events:[['B',false],['A',true],['B',false]],snapshot:true});
+});
+test('mobile regular week marks only actual today',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>{goToday();setView('week');if(state.compact)switchWeek()});
+ await expect(page.locator('#weekMobile .wkDay.now')).toHaveCount(1);
+ await page.evaluate(()=>moveDay(7));
+ await expect(page.locator('#weekMobile .wkDay.now')).toHaveCount(0);
+});
+test('individual task color can be removed and reverts to calendar color',async({page})=>{
+ const result=await page.evaluate(()=>{
+ const base={id:'qa-color',title:'QA color',client:state.clients[0].id,color:'#123456',date:today,time:'',minutes:0,deadline:'',done:false,repeat:null,exceptions:{}};
+ state.tasks=[base];update();editTask(base.id,base.date);
+ $('customColor').checked=false;syncTaskColor();$('taskForm').requestSubmit();
+ const after=normalizeState(state).tasks[0];
+ return [after.color,taskColor(after),state.clients[0].color];
+ });
+ expect(result[0]).toBe('');expect(result[1]).toBe(result[2]);
 });
