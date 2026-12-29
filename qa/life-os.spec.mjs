@@ -184,7 +184,7 @@ test('monthly report export can be filtered to one client',async({page})=>{
 
 test('ICS preserves explicitly completed events',async({page})=>{
  const result=await page.evaluate(()=>{
-  const data=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-done','DTSTART;VALUE=DATE:20261229','DTEND;VALUE=DATE:20261230','SUMMARY:Completed event','STATUS:COMPLETED','END:VEVENT','END:VCALENDAR'].join('\\r\\n');
+  const data=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:qa-done','DTSTART;VALUE=DATE:20261229','DTEND;VALUE=DATE:20261230','SUMMARY:Completed event','STATUS:COMPLETED','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const p=parseIcs(data);return {count:p.rows.length,done:p.rows[0]?.done};
  });
  expect(result).toEqual({count:1,done:true});
