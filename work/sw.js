@@ -1,4 +1,4 @@
-const CACHE='life-os-work-test-v08-katya-candidate1';
+const CACHE='life-os-work-test-v08-overdue-candidate1';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('life-os-work-test-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

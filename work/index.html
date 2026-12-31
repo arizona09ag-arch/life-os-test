@@ -162,7 +162,7 @@ html[data-theme="dark"] #weekPanel .chosen:not(.now){outline-color:#8295a8}
  <header class="header"><div><div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div><h1>Все клиенты. Один календарь.</h1><p class="muted" id="dateCaption"></p></div><div class="header-actions"><button class="btn primary" onclick="openTask()">＋ Задача</button></div></header>
  <div id="demoBanner" class="empty-banner" hidden><span>Демо-данные. Клиенты и задания вымышлены.</span><button class="btn small" onclick="clearDemo()">Начать с нуля</button><button class="plain" onclick="keepDemo()">Оставить пример</button></div>
  <div class="stats"><article class="card hero metric"><h2>Фокус дня</h2><div class="big" id="doneCount"></div><div class="muted" id="focusLabel"></div></article><article class="card metric"><h2>Нагрузка дня</h2><div class="big" id="duration"></div><div class="muted">Запланировано · ориентир 8 часов</div><div class="progress"><i id="progressBar"></i></div></article><article class="card metric"><div class="row spread"><h2>Ближайшие сроки</h2><button class="plain" onclick="setView('all')">Все ↗</button></div><div id="deadlines"></div></article></div>
- <details id="leftOver" hidden><summary id="leftCount"></summary><div id="leftItems"></div></details>
+ <details id="leftOver" hidden><summary id="leftCount"></summary><div class="row" style="margin:8px 0"><button class="btn small" id="overdueBulkOpen" onclick="openOverdueBulk()">Убрать из просроченных</button><button class="btn small" id="overdueBulkUndo" onclick="undoOverdueBulk()" hidden>Отменить последнее исключение</button></div><div id="leftItems"></div></details>
 <section class="card month-card" id="monthPanel"><div class="card-head"><div class="row"><button class="btn small" aria-label="Предыдущий месяц" onclick="moveMonth(-1)">‹</button><h2 class="month-title" id="monthTitle"></h2><button class="btn small" aria-label="Следующий месяц" onclick="moveMonth(1)">›</button></div><div class="row"><button class="btn small" onclick="goToday()">Сегодня</button><input type="month" id="monthPicker" aria-label="Выбрать месяц" onchange="pickMonth(this.value)"></div></div><div class="cal-grid" id="calendarGrid"></div></section>
  <section id="weekPanel" class="card month-card" hidden>
 <div class="card-head"><div class="row"><button class="btn small" aria-label="Предыдущая неделя" onclick="moveDay(-7)">‹</button><h2 id="weekTitle"></h2><button class="btn small" aria-label="Следующая неделя" onclick="moveDay(7)">›</button></div>
@@ -171,6 +171,16 @@ html[data-theme="dark"] #weekPanel .chosen:not(.now){outline-color:#8295a8}
 <section class="card agenda"  id="agendaPanel"><div class="card-head"><div><h2 id="agendaTitle"></h2><div class="muted" id="agendaSubtitle"></div></div><div class="row"><button class="btn small" aria-label="Предыдущий день" onclick="moveDay(-1)">‹</button><input type="date" id="dayPicker" data-testid="selected-date" aria-label="Выбрать день" onchange="selectDay(this.value)"><button class="btn small" aria-label="Следующий день" onclick="moveDay(1)">›</button><button class="btn small primary" onclick="openTask()">＋ Дело</button></div></div><div class="list-controls"><input type="search" id="search" placeholder="Задачи, клиенты, заметки и ссылки" oninput="renderAgenda()"><select id="status" aria-label="Статус" onchange="renderAgenda()"><option value="all">Все задачи</option><option value="open">В плане</option><option value="done">Выполнены</option><option value="cancelled">Отменены</option></select><select id="taskSort" data-testid="task-order" aria-label="Порядок задач" onchange="setTaskSort(this.value)"><option value="chronological">По времени</option><option value="planned-first">Сначала в плане</option></select></div><div id="agendaList"></div></section>
  <footer class="footer"><span>LIFE OS Work / 0.8 · кандидат обратной связи</span><span>Автосинхронизация с Google пока не подключена.</span></footer>
 </main></div>
+<dialog class="dialog" id="overdueBulkDialog" aria-labelledby="overdueBulkTitle"><form method="dialog" onchange="refreshOverdueBulk()">
+<div class="dialog-head"><h2 id="overdueBulkTitle">Убрать из просроченных</h2><button class="close" aria-label="Закрыть">×</button></div>
+<p class="muted">История в календарях, даты и статусы останутся без изменений. Повторы — только отдельные просроченные появления за последние 30 дней.</p>
+<label class="field">Период<select id="overdueBulkPeriod"><option value="all">Все просроченные</option><option value="range">Выбранный период</option></select></label>
+<div id="overdueBulkRange" hidden><label class="field">С даты<input type="date" id="overdueBulkFrom" min="1900-01-01"></label><label class="field">По дату включительно<input type="date" id="overdueBulkTo" min="1900-01-01"></label></div>
+<div class="row spread"><b>Календари (в том числе скрытые)</b><button type="button" class="btn small" onclick="setOverdueCalendars(true)">Все</button><button type="button" class="btn small" onclick="setOverdueCalendars(false)">Снять выбор</button></div>
+<div id="overdueBulkCalendars" style="max-height:170px;overflow:auto"></div>
+<p class="notice" id="overdueBulkCount" role="status" aria-live="polite"></p><p class="muted">Можно отменить последнее массовое исключение после перезагрузки приложения.</p>
+<div class="dialog-actions"><button class="btn">Закрыть</button><button type="button" class="btn primary" id="overdueBulkApply" onclick="applyOverdueBulk()">Убрать из просроченных</button></div>
+</form></dialog>
 <dialog class="dialog" id="weekExport" aria-labelledby="weekLabel"><form method="dialog">
 <div class="dialog-head"><h2 id="weekLabel">Экспорт недели</h2><button class="close" aria-label="Закрыть">×</button></div>
 <p id="weekSummary" class="muted"></p><p>В файл попадут все события видимых календарей. Повторы сохранятся отдельными событиями за неделю.</p>
@@ -350,7 +360,11 @@ function normalizeState(raw){
   }
   return {...detailsOf(t),icsId:typeof t.icsId==="string"?t.icsId:undefined,id:t.id,title:clean(t.title,160),client:t.client,color:validColor(t.color)?t.color:'',date:t.date,time:t.time||'',minutes:int(t.minutes,0,1440,30),deadline:t.deadline||'',status:taskStatus(t),done:taskStatus(t)==='done',moves:int(t.moves,0,999999,0),repeat,exceptions};
  });
- return {version:3,displayName:clean(raw.displayName,48),compact:raw.compact===true,taskSort:raw.taskSort==='planned-first'?'planned-first':'chronological',demo:raw.demo===true,clients,tasks};
+ const overdueExcluded=Object.fromEntries(Object.entries(raw.overdueExcluded&&typeof raw.overdueExcluded==='object'&&!Array.isArray(raw.overdueExcluded)?raw.overdueExcluded:{}).filter(([key,batch])=>{
+  const [id,orig,...extra]=key.split(':');return taskIds.has(id)&&(!orig||validDate(orig))&&!extra.length&&validId(batch);
+ }));
+ const overdueUndo=validId(raw.overdueUndo)&&Object.values(overdueExcluded).includes(raw.overdueUndo)?raw.overdueUndo:null;
+ return {version:3,overdueExcluded,overdueUndo,displayName:clean(raw.displayName,48),compact:raw.compact===true,taskSort:raw.taskSort==='planned-first'?'planned-first':'chronological',demo:raw.demo===true,clients,tasks};
 }
 // Generate repeat dates from the original start; invalid monthly/yearly dates are skipped.
 function originalDates(t,to){
@@ -574,16 +588,58 @@ function compactWeek(dates,xs){
  parent.scrollLeft=changed?Math.max(0,weekday(day)-1)*((parent.scrollWidth+5)/7):old
 }
 let overduePage=50;
-function overdueOccurrences(){
+function overdueKey(o){return o.repeat?o.id+':'+o.original:o.id}
+function overdueOccurrences(includeHidden=false){
  const y=add(today,-1),since=add(today,-30);
  // Match the all-map planning horizon for repeats, but do not omit older one-off tasks.
  const pending=[...occurrencesBetween(state.tasks.filter(t=>!t.repeat),MIN,y),...occurrencesBetween(state.tasks.filter(t=>t.repeat),since,y)]
-  .filter(o=>visible(o)&&isPlanned(o));
+  .filter(o=>(includeHidden||visible(o))&&isPlanned(o)&&!own(state.overdueExcluded||{},overdueKey(o)));
  return pending.sort((a,b)=>b.date.localeCompare(a.date)||compareTaskOrder(a,b));
+}
+function bulkOverdueSelection(){
+ const range=$('overdueBulkPeriod').value==='range',from=$('overdueBulkFrom').value,to=$('overdueBulkTo').value;
+ if(range&&(!validDate(from)||!validDate(to)||from>to||to>=today))return null;
+ const calendars=new Set([...$('overdueBulkCalendars').querySelectorAll('input:checked')].map(e=>e.value));
+ return overdueOccurrences(true).filter(o=>calendars.has(o.client)&&(!range||(o.date>=from&&o.date<=to)));
+}
+function refreshOverdueBulk(){
+ $('overdueBulkRange').hidden=$('overdueBulkPeriod').value!=='range';
+ const xs=bulkOverdueSelection();
+ $('overdueBulkCount').textContent=xs?'Будут исключены: '+xs.length+' записей.':'Выберите допустимый период до сегодняшнего дня.';
+ $('overdueBulkApply').disabled=!xs?.length;
+}
+function setOverdueCalendars(checked){
+ $('overdueBulkCalendars').querySelectorAll('input').forEach(e=>e.checked=checked);refreshOverdueBulk();
+}
+function openOverdueBulk(){
+ const end=add(today,-1);
+ $('overdueBulkPeriod').value='all';$('overdueBulkFrom').value=add(today,-30);$('overdueBulkTo').value=end;
+ $('overdueBulkFrom').max=end;$('overdueBulkTo').max=end;
+ $('overdueBulkCalendars').innerHTML=state.clients.map(c=>'<div class="client-filter"><label><input type="checkbox" checked value="'+esc(c.id)+'"><span class="dot" style="background:'+c.color+'"></span><span>'+esc(c.name)+'</span></label></div>').join('');
+ refreshOverdueBulk();$('overdueBulkDialog').showModal();
+}
+function applyOverdueBulk(){
+ const xs=bulkOverdueSelection();if(!xs?.length){refreshOverdueBulk();return false}
+ if(!confirm('Убрать '+xs.length+' записей из просроченных? История останется в календарях, статусы и даты не изменятся.'))return false;
+ const batch=uid();
+ state.overdueExcluded=Object.fromEntries([...Object.entries(state.overdueExcluded||{}),...xs.map(o=>[overdueKey(o),batch])]);
+ state.overdueUndo=batch;
+ if(!update()){$('overdueBulkCount').textContent=storageFailureMessage();return false}
+ $('overdueBulkDialog').close();notify('Убрано из просроченных: '+xs.length+'. История сохранена.');return true;
+}
+function undoOverdueBulk(){
+ const batch=state.overdueUndo;if(!batch)return false;
+ const entries=Object.entries(state.overdueExcluded||{}),count=entries.filter(([,v])=>v===batch).length;
+ if(!count||!confirm('Отменить последнее исключение ('+count+' записей)? В список вернутся только записи, которые остаются просроченными.'))return false;
+ state.overdueExcluded=Object.fromEntries(entries.filter(([,v])=>v!==batch));state.overdueUndo=null;
+ if(!update())return false;
+ notify('Последнее исключение отменено.');return true;
 }
 function yesterdayList(){
  const pending=overdueOccurrences(),y=add(today,-1),wasYesterday=pending.filter(o=>o.date===y).length;
- $('leftOver').hidden=!pending.length||!(day===today||day===y||view==='week'&&weekStart(day)===weekStart(today)||view==='all');
+ $('overdueBulkUndo').hidden=!state.overdueUndo;
+ $('overdueBulkOpen').disabled=!pending.length&&!overdueOccurrences(true).length;
+ $('leftOver').hidden=($('overdueBulkOpen').disabled&&!state.overdueUndo)||!(day===today||day===y||view==='week'&&weekStart(day)===weekStart(today)||view==='all');
  $('leftCount').textContent='Осталось со вчера / просрочено · '+pending.length+' (вчера: '+wasYesterday+')';
  $('leftItems').innerHTML='<p class="muted">Незавершённые дела до сегодня. Повторы — за последние 30 дней. Даты сроков не меняются.</p>'+pending.slice(0,overduePage).map(o=>{
  const args="'"+o.id+"','"+o.original+"'", label=esc(o.title), fixed=protectedMove(o);
@@ -865,7 +921,7 @@ function resetCalendars(){
   storageCurrent();backup();
   if(!confirm('Резервная копия сформирована. Убедись, что файл скачан. Очистить все календари и задачи?'))return;
   preserveBeforeReset(previous);
-  state={...state,tasks:[],clients:[{id:uid(),name:'Мой календарь',color:'#910029',visible:true}],demo:false};
+  state={...state,tasks:[],overdueExcluded:{},overdueUndo:null,clients:[{id:uid(),name:'Мой календарь',color:'#910029',visible:true}],demo:false};
   if(update())notify('Календари очищены');
  }catch(e){storageError(e)}
 }
@@ -880,7 +936,7 @@ function recoverReset(){
  }catch(e){storageError(e)}
 }
 function clearDemo(){if(confirm('Удалить демонстрационные задачи и очистить планер?')){
- try{storageCurrent();preserveBeforeReset(JSON.stringify(state));state.tasks=[];state.clients=[{id:uid(),name:'Мой календарь',color:'#910029',visible:true}];state.demo=false;
+ try{storageCurrent();preserveBeforeReset(JSON.stringify(state));state.tasks=[];state.overdueExcluded={};state.overdueUndo=null;state.clients=[{id:uid(),name:'Мой календарь',color:'#910029',visible:true}];state.demo=false;
   if(update())notify('Чистое рабочее пространство готово')
  }catch(e){storageError(e)}
 }}
